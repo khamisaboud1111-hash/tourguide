@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { placeholderPhoto } from "@/lib/placeholder";
 import { useLang } from "@/lib/i18n/context";
 
-export default function ImageGallery({ photos, title }: { photos: { src: string; alt: string }[]; title: string }) {
+type GalleryPhoto = { src: string; alt: string; fullSrc?: string };
+
+export default function ImageGallery({ photos, title }: { photos: GalleryPhoto[]; title: string }) {
   const { t } = useLang();
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
@@ -19,6 +21,20 @@ export default function ImageGallery({ photos, title }: { photos: { src: string;
     },
     [photos.length]
   );
+
+  const openFull = useCallback(() => setOpen(true), []);
+  const openOriginal = useCallback(() => {
+    const full = photos[active]?.fullSrc ?? photos[active]?.src;
+    if (full) window.open(full, "_blank", "noopener,noreferrer");
+  }, [photos, active]);
+
+  useEffect(() => {
+    if (photos.length < 2 || open) return;
+    const id = window.setInterval(() => {
+      setActive((a) => (a + 1) % photos.length);
+    }, 3000);
+    return () => window.clearInterval(id);
+  }, [photos.length, open]);
 
   if (photos.length === 0) return null;
 
@@ -40,9 +56,14 @@ export default function ImageGallery({ photos, title }: { photos: { src: string;
             className="object-cover"
           />
           <button
-            onClick={() => setOpen(true)}
+            onClick={openFull}
             aria-label={t("openGallery")}
-            className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-white transition-colors shadow-soft"
+            className="absolute inset-0 z-10 cursor-zoom-in"
+          />
+          <button
+            onClick={openFull}
+            aria-label={t("openGallery")}
+            className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-white transition-colors shadow-soft"
           >
             <Expand size={14} /> {active + 1} / {photos.length}
           </button>
@@ -52,14 +73,14 @@ export default function ImageGallery({ photos, title }: { photos: { src: string;
               <button
                 onClick={() => setActive((a) => (a === 0 ? photos.length - 1 : a - 1))}
                 aria-label={t("previousImage")}
-                className="hidden md:inline-flex absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 items-center justify-center rounded-full bg-white/90 backdrop-blur border border-stone-200 text-stone-700 hover:bg-white shadow-soft"
+                className="hidden md:inline-flex absolute left-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full bg-white/90 backdrop-blur border border-stone-200 text-stone-700 hover:bg-white shadow-soft"
               >
                 <ChevronLeft size={16} />
               </button>
               <button
                 onClick={() => setActive((a) => (a === photos.length - 1 ? 0 : a + 1))}
                 aria-label={t("nextImage")}
-                className="hidden md:inline-flex absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 items-center justify-center rounded-full bg-white/90 backdrop-blur border border-stone-200 text-stone-700 hover:bg-white shadow-soft"
+                className="hidden md:inline-flex absolute right-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full bg-white/90 backdrop-blur border border-stone-200 text-stone-700 hover:bg-white shadow-soft"
               >
                 <ChevronRight size={16} />
               </button>
@@ -119,7 +140,7 @@ export default function ImageGallery({ photos, title }: { photos: { src: string;
             </button>
           </div>
           <div className="flex-1 relative flex items-center justify-center p-4 md:p-8">
-            <Image src={primary.src} alt={primary.alt} fill className="object-contain p-4 md:p-8" sizes="100vw" />
+            <Image src={primary.fullSrc ?? primary.src} alt={primary.alt} fill onClick={openOriginal} className="object-contain p-4 md:p-8 cursor-zoom-in" sizes="100vw" />
             {photos.length > 1 && (
               <>
                 <button onClick={() => setActive((a) => (a === 0 ? photos.length - 1 : a - 1))} aria-label={t("previous")} className="absolute left-4 md:left-8 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 text-white backdrop-blur">

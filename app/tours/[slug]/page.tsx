@@ -104,20 +104,21 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
         : tour.slug === "prison-island-tour"
           ? ["prison_island_01", "prison_island_02", "prison_island_03", "prison_island_04", "prison_island_05", "prison_island_06"]
           : tour.slug === "safari-blue"
-            ? ["safari_blue_01", "safari_blue_02", "safari_blue_03", "safari_blue_04", "safari_blue_05", "safari_blue_06"]
+            ? ["safari_blue_01", "safari_blue_02", "safari_blue_03", "safari_blue_04", "safari_blue_05", "safari_blue_06", "safari_blue_07", "safari_blue_08", "safari_blue_09"]
             : null;
   const gallery = uploaded.length > 0
-    ? uploaded.map((url, i) => ({ src: url, alt: `${tour.title} — photo ${i + 1} of ${uploaded.length}` }))
+    ? uploaded.map((url, i) => ({ src: url, fullSrc: url, alt: `${tour.title} — photo ${i + 1} of ${uploaded.length}` }))
     : dedicated
       ? dedicated.map((seed, i) => ({
           src: placeholderPhoto(seed, i === 0 ? 1600 : 800, i === 0 ? 1000 : 600),
+          fullSrc: placeholderPhoto(seed, 1920, 1200),
           alt: `${tour.title} — ${i === 0 ? "main view" : `photo ${i + 1} of ${dedicated.length}`}`,
         }))
       : [
-          { src: placeholderPhoto(tour.photoSeed, 1600, 1000), alt: `${tour.title} — main view` },
-          { src: placeholderPhoto(`${tour.photoSeed}-2`, 800, 600), alt: `${tour.title} — photo 2 of 4` },
-          { src: placeholderPhoto(`${tour.photoSeed}-3`, 800, 600), alt: `${tour.title} — photo 3 of 4` },
-          { src: placeholderPhoto(`${tour.photoSeed}-4`, 800, 600), alt: `${tour.title} — photo 4 of 4` },
+          { src: placeholderPhoto(tour.photoSeed, 1600, 1000), fullSrc: placeholderPhoto(tour.photoSeed, 1920, 1200), alt: `${tour.title} — main view` },
+          { src: placeholderPhoto(`${tour.photoSeed}-2`, 800, 600), fullSrc: placeholderPhoto(`${tour.photoSeed}-2`, 1920, 1200), alt: `${tour.title} — photo 2 of 4` },
+          { src: placeholderPhoto(`${tour.photoSeed}-3`, 800, 600), fullSrc: placeholderPhoto(`${tour.photoSeed}-3`, 1920, 1200), alt: `${tour.title} — photo 3 of 4` },
+          { src: placeholderPhoto(`${tour.photoSeed}-4`, 800, 600), fullSrc: placeholderPhoto(`${tour.photoSeed}-4`, 1920, 1200), alt: `${tour.title} — photo 4 of 4` },
         ];
 
   const highlights = tour.highlights && tour.highlights.length > 0 ? tour.highlights : highlightsFor(tour, t);
