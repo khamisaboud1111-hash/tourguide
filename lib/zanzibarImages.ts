@@ -219,4 +219,9 @@ export const zanzibarImageMap: Record<string, string> = {
   "safari_blue_09": `photos/safari_blue_09.jpg`,
   "safari_blue_10": `photos/safari_blue_10.jpg`,
   "safari_blue_11": `photos/safari_blue_11.jpg`,
+  "safari_blue_52": `photos/safari_blue_52.jpg`,
+  "safari_blue_folder_01": `photos/safari_blue_folder_01.jpg`,
+  "safari_blue_folder_02": `photos/safari_blue_folder_02.jpg`,
+  "safari_blue_folder_03": `photos/safari_blue_folder_03.jpg`,
+  "safari_blue_folder_04": `photos/safari_blue_folder_04.jpg`,
 };
