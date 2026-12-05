@@ -1,31 +1,51 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, X } from "lucide-react";
 import { useLang } from "@/lib/i18n/context";
 
 export default function BookingSuccessOverlay({ reference, onClose }: { reference: string; onClose: () => void }) {
   const { t } = useLang();
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    const id = window.setTimeout(onClose, 4000);
-    return () => window.clearTimeout(id);
+    onCloseRef.current = onClose;
   }, [onClose]);
 
-  return (
+  useEffect(() => {
+    const id = window.setTimeout(() => onCloseRef.current(), 4000);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const scrollY = window.scrollY;
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, scrollY);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, []);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/70 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-stone-950/80 px-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
+      aria-live="polite"
       aria-label={t("tourPlacedSuccess")}
     >
       <button
         type="button"
         onClick={onClose}
         aria-label={t("close")}
-        className="absolute right-5 top-5 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+        className="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25"
       >
-        <X size={20} />
+        <X size={22} />
       </button>
       <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-floating animate-fade-in">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-lagoon-100 text-lagoon-700">
@@ -45,7 +65,9 @@ export default function BookingSuccessOverlay({ reference, onClose }: { referenc
         >
           {t("dismiss")}
         </button>
+        <p className="mt-3 text-[11px] text-stone-400">{t("dismiss")} · 4s</p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { updateBookingStatus } from "@/app/actions/bookings";
 import AutoSubmitSelect from "@/components/admin/AutoSubmitSelect";
@@ -20,7 +22,7 @@ function ref(id: string) {
   return `ZKT-${id.slice(0, 8).toUpperCase()}`;
 }
 
-export default async function AdminBookingsPage() {
+export default async function AdminBookingsPage({ searchParams }: { searchParams: { booking?: string } }) {
   const supabase = await createClient();
   const lang = getLang();
   const { data: bookings, error } = await supabase
@@ -28,6 +30,8 @@ export default async function AdminBookingsPage() {
     .select("*")
     .order("created_at", { ascending: false });
 
+  const selectedId = typeof searchParams.booking === "string" ? searchParams.booking : "";
+  const visibleBookings = selectedId ? (bookings ?? []).filter((b) => b.id === selectedId) : (bookings ?? []);
   const pending = (bookings ?? []).filter((b) => b.status === "pending").length;
   const confirmed = (bookings ?? []).filter((b) => ["confirmed", "ready"].includes(b.status)).length;
   const completed = (bookings ?? []).filter((b) => b.status === "completed").length;
@@ -35,7 +39,16 @@ export default async function AdminBookingsPage() {
 
   return (
     <div>
-      <h1 className="font-display text-2xl font-semibold mb-6">{tServer("adminNavBookings", lang)}</h1>
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        {selectedId && (
+          <Link href="/admin/bookings" className="inline-flex items-center gap-1.5 text-sm text-clove-600 hover:text-clove-700">
+            <ArrowLeft size={15} /> All bookings
+          </Link>
+        )}
+        <h1 className="font-display text-2xl font-semibold">
+          {selectedId ? `Booking ${ref(selectedId)}` : tServer("adminNavBookings", lang)}
+        </h1>
+      </div>
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -59,13 +72,13 @@ export default async function AdminBookingsPage() {
       )}
 
       <div className="space-y-4">
-        {bookings?.length === 0 && (
+        {visibleBookings.length === 0 && (
           <p className="text-sm text-stone-500">
-            {tServer("adminBookingsEmpty", lang)}
+            {selectedId ? "Booking not found." : tServer("adminBookingsEmpty", lang)}
           </p>
         )}
 
-        {bookings?.map((b) => {
+        {visibleBookings.map((b) => {
           const phone = String(b.whatsapp || b.customer_contact || "").replace(/[^\d]/g, "").replace(/^0/, "255");
           const email = typeof b.customer_contact === "string" && b.customer_contact.includes("@") ? b.customer_contact : "";
           const waMessage = encodeURIComponent(

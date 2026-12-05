@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Bell, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { markNotificationRead, markNotificationsRead } from "@/app/actions/notifications";
@@ -10,7 +11,7 @@ export default async function AdminNotificationsPage() {
   const lang = getLang();
   const { data: notifications } = await supabase
     .from("notifications")
-    .select("id, title, message, is_read, created_at, priority")
+    .select("id, title, message, is_read, created_at, priority, entity_type, entity_id")
     .order("created_at", { ascending: false })
     .limit(50);
   const unread = notifications?.filter((n) => !n.is_read).length ?? 0;
@@ -44,7 +45,10 @@ export default async function AdminNotificationsPage() {
               <div className={`h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 ${!n.is_read ? "bg-clove-100 text-clove-600" : "bg-stone-100 text-stone-400"}`}>
                 <Bell size={16} />
               </div>
-              <div className="flex-1 min-w-0">
+              <Link
+                href={n.entity_type === "booking" && n.entity_id ? `/admin/bookings?booking=${n.entity_id}` : "/admin/bookings"}
+                className="flex-1 min-w-0"
+              >
                 <div className="flex items-center gap-2">
                   <p className={`text-sm ${!n.is_read ? "font-medium" : ""} text-stone-800`}>{n.title}</p>
                   {!n.is_read && <span className="h-2 w-2 rounded-full bg-clove-500 flex-shrink-0" />}
@@ -53,7 +57,7 @@ export default async function AdminNotificationsPage() {
                 <p className="text-xs text-stone-400 mt-1">
                   {n.created_at ? new Date(n.created_at).toLocaleString(lang === "sw" ? "sw-TZ" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : ""}
                 </p>
-              </div>
+              </Link>
               {!n.is_read && (
                 <form action={markNotificationRead.bind(null, n.id)}>
                   <button type="submit" className="text-stone-300 hover:text-stone-500 transition-colors flex-shrink-0" aria-label={tServer("adminNotificationsArchiveAria", lang)}>

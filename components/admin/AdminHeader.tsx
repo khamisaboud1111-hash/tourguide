@@ -10,7 +10,7 @@ import { markNotificationsRead } from "@/app/actions/notifications";
 import { createClient } from "@/lib/supabase/client";
 import ThemeToggle from "@/components/ThemeToggle";
 
-type AdminNotification = { id: string; title: string; message: string; is_read: boolean; created_at: string };
+type AdminNotification = { id: string; title: string; message: string; is_read: boolean; created_at: string; entity_type?: string | null; entity_id?: string | null };
 
 export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const pathname = usePathname();
@@ -38,7 +38,7 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
     const load = async () => {
       const { data } = await supabase
         .from("notifications")
-        .select("id, title, message, is_read, created_at")
+        .select("id, title, message, is_read, created_at, entity_type, entity_id")
         .order("created_at", { ascending: false })
         .limit(5);
       setNotifications((data ?? []) as AdminNotification[]);
@@ -144,7 +144,7 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
                     {notifications.map((n) => (
                       <Link
                         key={n.id}
-                        href="/admin/bookings"
+                        href={n.entity_type === "booking" && n.entity_id ? `/admin/bookings?booking=${n.entity_id}` : "/admin/bookings"}
                         className={`block w-full p-3 text-left hover:bg-stone-50 ${!n.is_read ? "bg-clove-50/50" : ""}`}
                       >
                         <p className={`text-sm ${!n.is_read ? "font-medium" : ""}`}>{n.title}</p>
