@@ -93,8 +93,11 @@ export default function ImageGallery({ photos, title }: { photos: GalleryPhoto[]
           {thumbs.slice(0, 4).map((p, i) => (
             <button
               key={p.src + i}
-              onClick={() => setActive(i)}
-              className={`relative aspect-square md:aspect-[4/3] overflow-hidden rounded-xl border-2 transition-colors ${i === active ? "border-clove-500" : "border-transparent hover:border-stone-300"}`}
+              onClick={() => {
+                setActive(i);
+                setOpen(true);
+              }}
+              className={`relative aspect-square md:aspect-[4/3] overflow-hidden rounded-xl border-2 transition-colors cursor-zoom-in ${i === active ? "border-clove-500" : "border-transparent hover:border-stone-300"}`}
               aria-label={t("viewImage").replace("{n}", String(i + 1))}
             >
               <Image src={p.src} alt={p.alt} fill sizes="(min-width:768px) 20vw, 25vw" className="object-cover" />

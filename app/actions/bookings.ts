@@ -140,6 +140,17 @@ export async function createBooking(formData: FormData): Promise<CreateBookingRe
     return { ok: false, error: "Something went wrong saving your request. Please try WhatsApp instead." };
   }
 
+  const { error: notifyError } = await supabase.from("notifications").insert({
+    type: "booking",
+    title: "New booking request",
+    message: `${data.customerName} booked ${tour.title} — ${bookingRef}`,
+    entity_type: "booking",
+    entity_id: bookingId,
+    is_read: false,
+    priority: "normal",
+  });
+  if (notifyError) console.error("Booking notification failed:", notifyError.message);
+
   // 6) Reserve capacity — ATOMIC: only increments if space remains, preventing
   // overbooking when two bookings race. If it fails, roll back the booking row.
   if (avail) {

@@ -83,7 +83,7 @@ export default function BookingForm({ tourId, tourTitle, priceUsd }: Props) {
             <CheckCircle2 size={18} />
           </span>
           <div>
-            <p className="font-display font-semibold text-lagoon-900">Booking request sent — pending confirmation</p>
+            <p className="font-display font-semibold text-lagoon-900">{t("tourPlacedSuccess")}</p>
             <p className="text-sm text-lagoon-800 mt-1">
               {t("reference")} <span className="font-mono font-semibold">{ref}</span> — Admin will answer via your WhatsApp/email whether accepted or not. Save this reference to check status.
             </p>

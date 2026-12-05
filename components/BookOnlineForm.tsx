@@ -74,7 +74,7 @@ export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
             <CheckCircle2 size={22} />
           </span>
           <div>
-            <p className="font-display text-xl font-semibold text-lagoon-900">{t("bookingRequestReceived")}</p>
+            <p className="font-display text-xl font-semibold text-lagoon-900">{t("tourPlacedSuccess")}</p>
             <p className="text-sm text-lagoon-800 mt-1">
               {t("reference")} <span className="font-mono font-semibold">{ref}</span>
             </p>

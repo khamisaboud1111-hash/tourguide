@@ -167,6 +167,16 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
         <ImageGallery photos={gallery} title={tour.title} />
       </div>
 
+      <div id="booking-mobile" className="container-page mt-8 md:hidden">
+        <div className="rounded-2xl border border-clove-200 bg-white p-6 shadow-card">
+          <h2 className="font-display text-xl font-semibold text-stone-900">{t("bookNow")} — {tour.title}</h2>
+          <p className="mt-1 text-sm text-stone-600">{t("noPaymentNow").replace(/\{name\}/, business.guideName)}</p>
+          <div className="mt-5">
+            <BookingForm tourId={tour.id} tourTitle={tour.title} priceUsd={tour.priceUsd} />
+          </div>
+        </div>
+      </div>
+
       <div className="container-page py-8 md:py-12 grid md:grid-cols-3 gap-8 md:gap-12">
         {/* Left — editorial */}
         <div className="md:col-span-2 space-y-10">
