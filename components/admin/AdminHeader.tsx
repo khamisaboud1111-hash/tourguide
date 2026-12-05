@@ -1,19 +1,25 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Menu, Search, Bell, User, LogOut, ExternalLink, ChevronDown } from "lucide-react";
 import { business } from "@/lib/constants";
 import { signOut } from "@/app/actions/auth";
+import { markNotificationsRead } from "@/app/actions/notifications";
+import { createClient } from "@/lib/supabase/client";
 import ThemeToggle from "@/components/ThemeToggle";
+
+type AdminNotification = { id: string; title: string; message: string; is_read: boolean; created_at: string };
 
 export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [notifications, setNotifications] = useState<AdminNotification[]>([]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -26,6 +32,23 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const load = async () => {
+      const { data } = await supabase
+        .from("notifications")
+        .select("id, title, message, is_read, created_at")
+        .order("created_at", { ascending: false })
+        .limit(5);
+      setNotifications((data ?? []) as AdminNotification[]);
+    };
+    load();
+    const interval = setInterval(load, 8000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   const pageTitle = pathname
     .split("/")
@@ -93,27 +116,43 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
               aria-label="Notifications"
             >
               <Bell size={22} />
-              <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-clove-600 text-white text-[10px] font-medium">
-                3
-              </span>
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-clove-600 text-white text-[10px] font-medium">
+                  {unreadCount}
+                </span>
+              )}
             </button>
             {notificationsOpen && (
               <div className="absolute right-0 mt-2 w-80">
                 <div className="rounded-xl bg-white border border-stone-200 shadow-lg">
                   <div className="p-3 border-b border-stone-200 flex items-center justify-between">
                     <p className="font-medium text-stone-900">Notifications</p>
-                    <button className="text-xs text-clove-600 hover:underline">Mark all read</button>
+                    {unreadCount > 0 && (
+                      <button
+                        onClick={async () => {
+                          await markNotificationsRead();
+                          router.refresh();
+                        }}
+                        className="text-xs text-clove-600 hover:underline"
+                      >
+                        Mark all read
+                      </button>
+                    )}
                   </div>
                   <div className="max-h-64 overflow-y-auto">
-                    {[
-                      { type: "booking", title: "New booking request", time: "2 min ago", read: false },
-                      { type: "payment", title: "Payment received", time: "15 min ago", read: false },
-                      { type: "review", title: "New review awaiting moderation", time: "1 hour ago", read: true },
-                    ].map((n, i) => (
-                      <button key={i} className={`w-full p-3 text-left hover:bg-stone-50 ${!n.read ? "bg-clove-50/50" : ""}`}>
-                        <p className={`text-sm ${!n.read ? "font-medium" : ""}`}>{n.title}</p>
-                        <p className="text-xs text-stone-500 mt-0.5">{n.time}</p>
-                      </button>
+                    {notifications.length === 0 && <p className="p-3 text-sm text-stone-500">No notifications yet.</p>}
+                    {notifications.map((n) => (
+                      <Link
+                        key={n.id}
+                        href="/admin/bookings"
+                        className={`block w-full p-3 text-left hover:bg-stone-50 ${!n.is_read ? "bg-clove-50/50" : ""}`}
+                      >
+                        <p className={`text-sm ${!n.is_read ? "font-medium" : ""}`}>{n.title}</p>
+                        <p className="text-xs text-stone-500 mt-0.5 line-clamp-2">{n.message}</p>
+                        <p className="text-[11px] text-stone-400 mt-1">
+                          {n.created_at ? new Date(n.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : ""}
+                        </p>
+                      </Link>
                     ))}
                   </div>
                   <div className="p-3 border-t border-stone-200">
