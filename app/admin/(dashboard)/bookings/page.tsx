@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { updateBookingStatus } from "@/app/actions/bookings";
 import AutoSubmitSelect from "@/components/admin/AutoSubmitSelect";
+import { business } from "@/lib/constants";
 import { getLang, tServer } from "@/lib/i18n/server";
 
 const statusOptions = ["pending", "contacted", "confirmed", "ready", "completed", "cancelled", "rescheduled"];
@@ -64,51 +65,77 @@ export default async function AdminBookingsPage() {
           </p>
         )}
 
-        {bookings?.map((b) => (
-          <div key={b.id} className="rounded-2xl border border-stone-200 bg-stone-50 p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="font-medium text-stone-900">
-                  <span className="font-mono text-xs text-stone-400 mr-2">{ref(b.id)}</span>
-                  {b.customer_name}
-                </p>
-                <p className="text-sm text-stone-500">{b.customer_contact}</p>
+        {bookings?.map((b) => {
+          const phone = String(b.whatsapp || b.customer_contact || "").replace(/[^\d]/g, "").replace(/^0/, "255");
+          const email = typeof b.customer_contact === "string" && b.customer_contact.includes("@") ? b.customer_contact : "";
+          const waMessage = encodeURIComponent(
+            tServer("adminBookingWhatsAppMessage", lang)
+              .replace("{name}", b.customer_name)
+              .replace("{ref}", ref(b.id))
+              .replace("{tour}", b.tour_title_snapshot)
+          );
+          const mailSubject = encodeURIComponent(`Booking ${ref(b.id)} — ${b.tour_title_snapshot}`);
+          const mailBody = encodeURIComponent(
+            `Hi ${b.customer_name},\n\nYour booking request ${ref(b.id)} for ${b.tour_title_snapshot} on ${b.requested_date ?? "your preferred date"} has been received. We will confirm shortly.\n\n${business.name}`
+          );
+
+          return (
+            <div key={b.id} className="rounded-2xl border border-stone-200 bg-stone-50 p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-medium text-stone-900">
+                    <span className="font-mono text-xs text-stone-400 mr-2">{ref(b.id)}</span>
+                    {b.customer_name}
+                  </p>
+                  <p className="text-sm text-stone-500">{b.customer_contact}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${statusColors[b.status] ?? "bg-stone-200"}`}>
+                    {b.status}
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${statusColors[b.status] ?? "bg-stone-200"}`}>
-                  {b.status}
-                </span>
+
+              <div className="mt-3 text-sm text-stone-700 space-y-1">
+                <p><span className="text-stone-500">{tServer("adminTour", lang)}:</span> {b.tour_title_snapshot}</p>
+                <p><span className="text-stone-500">{tServer("date", lang)}:</span> {b.requested_date ?? "—"} · <span className="text-stone-500">{tServer("travelers", lang)}:</span> {b.party_size ?? "—"}</p>
+                {(b.pickup_location || b.pickup_notes) && <p><span className="text-stone-500">{tServer("adminPickup", lang)}:</span> {b.pickup_location ?? ""} {b.pickup_notes ?? ""}</p>}
+                {b.country && <p><span className="text-stone-500">{tServer("adminCountry", lang)}:</span> {b.country}</p>}
+                {b.whatsapp && <p><span className="text-stone-500">WhatsApp:</span> {b.whatsapp}</p>}
+                {b.message && <p><span className="text-stone-500">{tServer("adminMessage", lang)}:</span> {b.message}</p>}
+              </div>
+
+              <div className="mt-3 rounded-xl bg-white border border-stone-200 p-3 text-sm inline-block">
+                <div className="inline-flex items-center gap-2"><span className="text-xs text-stone-500">{tServer("total", lang)}</span><span className="font-medium">{b.total_usd ? `$${Number(b.total_usd).toFixed(0)}` : "—"}</span></div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-3">
+                <form action={async (fd: FormData) => {
+                  "use server";
+                  await updateBookingStatus(b.id, String(fd.get("status")));
+                }}>
+                  <AutoSubmitSelect name="status" defaultValue={b.status} options={statusOptions} />
+                </form>
+
+                {phone && (
+                  <>
+                    <a href={`https://wa.me/${phone}?text=${waMessage}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border border-lagoon-300 text-lagoon-700 px-3 py-1.5 text-xs font-medium hover:bg-lagoon-50 transition-colors">
+                      {tServer("adminBookingWhatsAppCustomer", lang)}
+                    </a>
+                    <a href={`tel:+${phone}`} className="inline-flex items-center rounded-full border border-stone-300 text-stone-700 px-3 py-1.5 text-xs font-medium hover:bg-stone-100 transition-colors">
+                      Call
+                    </a>
+                  </>
+                )}
+                {email && (
+                  <a href={`mailto:${email}?subject=${mailSubject}&body=${mailBody}`} className="inline-flex items-center rounded-full border border-clove-300 text-clove-700 px-3 py-1.5 text-xs font-medium hover:bg-clove-50 transition-colors">
+                    {tServer("adminEmailLabel", lang)}
+                  </a>
+                )}
               </div>
             </div>
-
-            <div className="mt-3 text-sm text-stone-700 space-y-1">
-              <p><span className="text-stone-500">{tServer("adminTour", lang)}:</span> {b.tour_title_snapshot}</p>
-              <p><span className="text-stone-500">{tServer("date", lang)}:</span> {b.requested_date ?? "—"} · <span className="text-stone-500">{tServer("travelers", lang)}:</span> {b.party_size ?? "—"}</p>
-              {(b.pickup_location || b.pickup_notes) && <p><span className="text-stone-500">{tServer("adminPickup", lang)}:</span> {b.pickup_location ?? ""} {b.pickup_notes ?? ""}</p>}
-              {b.country && <p><span className="text-stone-500">{tServer("adminCountry", lang)}:</span> {b.country}</p>}
-              {b.whatsapp && <p><span className="text-stone-500">WhatsApp:</span> {b.whatsapp}</p>}
-              {b.message && <p><span className="text-stone-500">{tServer("adminMessage", lang)}:</span> {b.message}</p>}
-            </div>
-
-            {/* Pricing */}
-            <div className="mt-3 rounded-xl bg-white border border-stone-200 p-3 text-sm inline-block">
-              <div className="inline-flex items-center gap-2"><span className="text-xs text-stone-500">{tServer("total", lang)}</span><span className="font-medium">{b.total_usd ? `$${Number(b.total_usd).toFixed(0)}` : "—"}</span></div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-3">
-              <form action={async (fd: FormData) => {
-                "use server";
-                await updateBookingStatus(b.id, String(fd.get("status")));
-              }}>
-                <AutoSubmitSelect name="status" defaultValue={b.status} options={statusOptions} />
-              </form>
-
-              <a href={`https://wa.me/${b.customer_contact.replace(/[^\d]/g, "").replace(/^0/, "255")}?text=${encodeURIComponent(tServer("adminBookingWhatsAppMessage", lang).replace("{name}", b.customer_name).replace("{ref}", ref(b.id)).replace("{tour}", b.tour_title_snapshot))}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border border-lagoon-300 text-lagoon-700 px-3 py-1.5 text-xs font-medium hover:bg-lagoon-50 transition-colors">
-                {tServer("adminBookingWhatsAppCustomer", lang)}
-              </a>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

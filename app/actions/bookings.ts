@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -110,9 +111,12 @@ export async function createBooking(formData: FormData): Promise<CreateBookingRe
   }
 
   // 5) Insert booking with computed totals + whatsapp
-  const { data: inserted, error } = await supabase
+  const bookingId = randomUUID();
+  const bookingRef = `ZKT-${bookingId.slice(0, 8).toUpperCase()}`;
+  const { error } = await supabase
     .from("bookings")
     .insert({
+      id: bookingId,
       tour_id: tour.id,
       tour_title_snapshot: tour.title,
       customer_id: customerId,
@@ -129,11 +133,10 @@ export async function createBooking(formData: FormData): Promise<CreateBookingRe
       total_usd: price.subtotal,
       currency: price.currency,
       status: "pending",
-    })
-    .select()
-    .single();
+    });
 
   if (error) {
+    console.error("Booking insert failed:", error.message);
     return { ok: false, error: "Something went wrong saving your request. Please try WhatsApp instead." };
   }
 
@@ -151,7 +154,7 @@ export async function createBooking(formData: FormData): Promise<CreateBookingRe
 
     if (reserveError || !reserved || reserved.length === 0) {
       // Someone else booked first — remove the booking we just created
-      await supabase.from("bookings").delete().eq("id", inserted.id);
+      await supabase.from("bookings").delete().eq("id", bookingId);
       return { ok: false, error: "That date just filled up — pick another date or ask us on WhatsApp." };
     }
   }
@@ -166,7 +169,7 @@ export async function createBooking(formData: FormData): Promise<CreateBookingRe
       requestedDate: data.requestedDate,
       partySize: data.partySize,
       message: data.message,
-      bookingRef: `ZKT-${inserted.id.slice(0, 8).toUpperCase()}`,
+      bookingRef,
       pickupLocation: data.pickupLocation || undefined,
     });
   } catch (emailError) {
@@ -174,7 +177,7 @@ export async function createBooking(formData: FormData): Promise<CreateBookingRe
   }
 
   revalidatePath("/admin/bookings");
-  return { ok: true, bookingId: inserted.id, reference: `ZKT-${inserted.id.slice(0, 8).toUpperCase()}` };
+  return { ok: true, bookingId, reference: bookingRef };
 }
 
 // ── Admin actions — all guarded ─────────────────────────────────────
