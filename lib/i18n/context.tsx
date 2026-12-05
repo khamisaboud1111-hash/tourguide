@@ -41,8 +41,6 @@ export function LanguageProvider({ children, initialLang = "en" }: { children: R
     document.cookie = `lang=${l}; path=/; max-age=31536000; SameSite=Lax`;
     // Force server components to re-render with new lang
     router.refresh();
-    // Fallback hard reload if router.refresh doesn't pick new cookie quickly
-    setTimeout(() => window.location.reload(), 150);
   };
 
   const tt = (key: string) => t(lang, key);
