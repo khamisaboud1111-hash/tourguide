@@ -10,6 +10,7 @@ import { PICKUP_LOCATIONS } from "@/lib/validations";
 import { calculateBookingPrice } from "@/lib/pricing";
 import { useLang } from "@/lib/i18n/context";
 import CountrySelect from "@/components/CountrySelect";
+import BookingSuccessOverlay from "@/components/BookingSuccessOverlay";
 
 type TourOption = { id: string; slug: string; title: string; priceUsd: number; duration: string; groupSize: string };
 
@@ -28,6 +29,7 @@ export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; error?: string; bookingId?: string } | null>(null);
+  const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
 
   const [tourId, setTourId] = useState(tours[0]?.id ?? "");
   const [requestedDate, setRequestedDate] = useState("");
@@ -62,13 +64,20 @@ export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
     startTransition(async () => {
       const res = await createBooking(formData);
       setResult(res.ok ? { ok: true, bookingId: res.bookingId } : { ok: false, error: res.error });
-      if (res.ok) track("booking_completed", { tour: selected?.title ?? "" });
+      if (res.ok) {
+        setShowSuccessOverlay(true);
+        track("booking_completed", { tour: selected?.title ?? "" });
+      }
     });
   }
 
   if (result?.ok) {
     return (
-      <div className="space-y-5 animate-fade-in">
+      <>
+        {showSuccessOverlay && (
+          <BookingSuccessOverlay reference={ref} onClose={() => setShowSuccessOverlay(false)} />
+        )}
+        <div className="space-y-5 animate-fade-in">
         <div className="flex gap-3">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-lagoon-600 text-white shrink-0">
             <CheckCircle2 size={22} />
@@ -102,7 +111,8 @@ export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
           <span className="text-stone-300">·</span>
           <a href="/tours" className="text-clove-700 hover:text-clove-800 font-medium">{t("backToTours")}</a>
         </div>
-      </div>
+        </div>
+      </>
     );
   }
 
