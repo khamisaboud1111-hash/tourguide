@@ -15,6 +15,9 @@
   --color-border: #EDE3C8;
   --color-border-strong: #E0D2AC;
 
+  --font-fraunces: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-work-sans: "Work Sans Variable", Arial, Helvetica, sans-serif;
+
   /* Brand accents */
   --color-ocean: #142825;       /* lagoon.900 — Deep Ocean ~ #0B2927 family */
   --color-clove: #8B3A2B;       /* clove.500 — Clove / Earth */
