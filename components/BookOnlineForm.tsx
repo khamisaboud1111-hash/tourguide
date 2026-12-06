@@ -9,7 +9,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { PICKUP_LOCATIONS } from "@/lib/validations";
 import { calculateBookingPrice } from "@/lib/pricing";
 import { useLang } from "@/lib/i18n/context";
-import BookingSuccessOverlay from "@/components/BookingSuccessOverlay";
 
 type TourOption = { id: string; slug: string; title: string; priceUsd: number; duration: string; groupSize: string };
 
@@ -28,7 +27,6 @@ export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; error?: string; bookingId?: string } | null>(null);
-  const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
 
   const [tourId, setTourId] = useState(tours[0]?.id ?? "");
   const [requestedDate, setRequestedDate] = useState("");
@@ -64,7 +62,7 @@ export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
       const res = await createBooking(formData);
       setResult(res.ok ? { ok: true, bookingId: res.bookingId } : { ok: false, error: res.error });
       if (res.ok) {
-        setShowSuccessOverlay(true);
+        window.dispatchEvent(new CustomEvent("booking-success", { detail: { reference: res.reference } }));
         track("booking_completed", { tour: selected?.title ?? "" });
       }
     });
@@ -73,9 +71,6 @@ export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
   if (result?.ok) {
     return (
       <>
-        {showSuccessOverlay && (
-          <BookingSuccessOverlay reference={ref} onClose={() => setShowSuccessOverlay(false)} />
-        )}
         <div className="space-y-5 animate-fade-in">
         <div className="flex gap-3">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-lagoon-600 text-white shrink-0">

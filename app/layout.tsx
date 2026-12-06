@@ -6,6 +6,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import BookingSuccessOverlayHost from "@/components/BookingSuccessOverlayHost";
 import { LocalBusinessJsonLd } from "@/components/StructuredData";
 import { LanguageProvider } from "@/lib/i18n/context";
 import { getLang } from "@/lib/i18n/server";
@@ -36,6 +37,7 @@ export default function RootLayout({
           <main id="main-content">{children}</main>
           <Footer />
           <WhatsAppButton />
+          <BookingSuccessOverlayHost />
           <LocalBusinessJsonLd />
         </LanguageProvider>
       </body>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import type { Tour } from "@/lib/tours";
 import { useLang } from "@/lib/i18n/context";
 
@@ -40,6 +41,11 @@ const labelClasses = "block text-sm font-medium text-stone-700 mb-1.5";
 export default function TourForm({ action, tour }: Props) {
   const { t } = useLang();
   const [submitting, setSubmitting] = useState(false);
+  const [photoPreview, setPhotoPreview] = useState<string[]>([]);
+
+  useEffect(() => () => {
+    photoPreview.forEach((url) => URL.revokeObjectURL(url));
+  }, [photoPreview]);
 
   return (
     <form
@@ -144,8 +150,30 @@ export default function TourForm({ action, tour }: Props) {
 
       <div>
         <label className={labelClasses} htmlFor="tourPhotos">{t("tourFormPhotos")} <span className="text-stone-400 font-normal">({t("tourFormPhotosHint")})</span></label>
-        <input id="tourPhotos" name="tourPhotos" type="file" accept="image/*" multiple className="w-full rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-clove-600 file:text-white file:px-4 file:py-1 file:text-sm" />
+        <input
+          id="tourPhotos"
+          name="tourPhotos"
+          type="file"
+          accept="image/*"
+          multiple
+          onChange={(e) => {
+            photoPreview.forEach((url) => URL.revokeObjectURL(url));
+            const files = Array.from(e.target.files ?? []);
+            setPhotoPreview(files.map((file) => URL.createObjectURL(file)));
+          }}
+          className="w-full rounded-xl border border-stone-300 bg-stone-50 px-4 py-2.5 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-clove-600 file:text-white file:px-4 file:py-1 file:text-sm"
+        />
         <p className="mt-1 text-xs text-stone-500">{t("tourFormPhotosHelp")}</p>
+        {tour?.photo_seed && (
+          <p className="mt-2 text-xs text-stone-500">Current front image: <span className="font-mono text-stone-700">{tour.photo_seed}</span></p>
+        )}
+        {photoPreview.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {photoPreview.map((url, i) => (
+              <Image key={url} src={url} alt={`Selected tour photo ${i + 1}`} width={96} height={96} unoptimized className="h-24 w-24 rounded-xl object-cover border border-stone-200" />
+            ))}
+          </div>
+        )}
       </div>
 
       <div>

@@ -105,7 +105,9 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
           ? ["prison_island_01", "prison_island_02", "prison_island_03", "prison_island_04", "prison_island_05", "prison_island_06"]
           : tour.slug === "safari-blue"
             ? ["safari_blue_52", "safari_blue_folder_01", "safari_blue_folder_02", "safari_blue_folder_03", "safari_blue_folder_04", "safari_blue_04", "safari_blue_06", "safari_blue_08"]
-            : null;
+            : tour.slug === "kizimkazi-dolphin-tour"
+              ? ["dolphin_main", "dolphin_01", "dolphin_02", "dolphin_03", "dolphin_04", "dolphin_05", "dolphin_06", "dolphin_07"]
+              : null;
   const gallery = uploaded.length > 0
     ? uploaded.map((url, i) => ({ src: url, fullSrc: url, alt: `${tour.title} — photo ${i + 1} of ${uploaded.length}` }))
     : dedicated

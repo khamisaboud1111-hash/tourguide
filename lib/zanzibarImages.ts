@@ -224,4 +224,13 @@ export const zanzibarImageMap: Record<string, string> = {
   "safari_blue_folder_02": `photos/safari_blue_folder_02.jpg`,
   "safari_blue_folder_03": `photos/safari_blue_folder_03.jpg`,
   "safari_blue_folder_04": `photos/safari_blue_folder_04.jpg`,
+  // Ocean — Kizimkazi Dolphin Tour
+  "dolphin_main": `photos/dolphin_main.jpg`,
+  "dolphin_01": `photos/dolphin_01.jpg`,
+  "dolphin_02": `photos/dolphin_02.jpg`,
+  "dolphin_03": `photos/dolphin_03.webp`,
+  "dolphin_04": `photos/dolphin_04.png`,
+  "dolphin_05": `photos/dolphin_05.jpg`,
+  "dolphin_06": `photos/dolphin_06.jpg`,
+  "dolphin_07": `photos/dolphin_07.avif`,
 };

@@ -8,7 +8,6 @@ import { business } from "@/lib/constants";
 import { PICKUP_LOCATIONS } from "@/lib/validations";
 import { calculateBookingPrice } from "@/lib/pricing";
 import { useLang } from "@/lib/i18n/context";
-import BookingSuccessOverlay from "@/components/BookingSuccessOverlay";
 
 type Props = {
   tourId?: string;
@@ -38,7 +37,6 @@ export default function BookingForm({ tourId, tourTitle, priceUsd }: Props) {
   const [customerContact, setCustomerContact] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [message, setMessage] = useState("");
-  const [showSuccessOverlay, setShowSuccessOverlay] = useState(false);
 
   const travelers = Math.max(1, parseInt(partySize) || 1);
 
@@ -64,7 +62,7 @@ export default function BookingForm({ tourId, tourTitle, priceUsd }: Props) {
       const res = await createBooking(formData);
       if (res.ok) {
         setResult({ ok: true, bookingId: res.bookingId, reference: res.reference });
-        setShowSuccessOverlay(true);
+        window.dispatchEvent(new CustomEvent("booking-success", { detail: { reference: res.reference } }));
         import("@/lib/analytics").then(({ track }) => track("booking_completed", { tour: tourTitle }));
       } else setResult({ ok: false, error: res.error });
     });
@@ -78,9 +76,6 @@ export default function BookingForm({ tourId, tourTitle, priceUsd }: Props) {
     const ref = result.reference ?? "";
     return (
       <>
-        {showSuccessOverlay && (
-          <BookingSuccessOverlay reference={ref} onClose={() => setShowSuccessOverlay(false)} />
-        )}
         <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35 }} className="rounded-2xl border border-lagoon-200 bg-lagoon-50 p-5 space-y-4">
           <div className="flex gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-amber-500 text-white shrink-0">
