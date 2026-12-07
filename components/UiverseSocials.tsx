@@ -1,21 +1,13 @@
 "use client";
 
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/SocialIcons";
-import { business } from "@/lib/constants";
 
-/**
- * Uiverse "Social Icons" widget — circular buttons that lift and fill with
- * their brand color on hover. Adapted from the Uiverse CSS-only design;
- * uses the project's inline brand SVG icons (lucide 1.x dropped brand marks).
- */
-
-const items = [
-  { label: "Facebook", href: business.facebook, Icon: FacebookIcon, size: 20 },
-  { label: "Instagram", href: business.instagram, Icon: InstagramIcon, size: 20 },
-  { label: "TikTok", href: business.tiktok, Icon: TikTokIcon, size: 20 },
-];
-
-export default function UiverseSocials() {
+export default function UiverseSocials({ links }: { links?: { facebook: string; instagram: string; tiktok: string } }) {
+  const items = [
+    { label: "Facebook", href: links?.facebook ?? "#", Icon: FacebookIcon, size: 20 },
+    { label: "Instagram", href: links?.instagram ?? "#", Icon: InstagramIcon, size: 20 },
+    { label: "TikTok", href: links?.tiktok ?? "#", Icon: TikTokIcon, size: 20 },
+  ];
   return (
     <div className="uiverse-socials" style={{ ["--brand-orange" as any]: "#8B3A2B" }}>
       <ul className="uiverse-socials__list">

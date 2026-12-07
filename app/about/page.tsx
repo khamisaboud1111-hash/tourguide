@@ -8,6 +8,7 @@ import UiverseSocials from "@/components/UiverseSocials";
 import { business, waLink } from "@/lib/constants";
 import { placeholderPhoto } from "@/lib/placeholder";
 import { getLang, tServer } from "@/lib/i18n/server";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
   title: `About ${business.guideName} — ${business.name}`,
@@ -34,9 +35,10 @@ const favoritePlaces = [
   { name: "Menai Bay sandbank", note: "When tide is right, the water goes milky turquoise." },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
   const lang = (() => { try { return getLang(); } catch { return "en" as const; } })();
   const t = (k: string) => tServer(k, lang);
+  const settings = await getSiteSettings();
   return (
     <div>
       {/* Hero portrait */}
@@ -179,7 +181,7 @@ export default function AboutPage() {
       {/* Uiverse — animated social icons */}
       <section className="container-page py-10 md:py-14">
         <p className="text-clove-700 text-xs uppercase tracking-[0.2em] font-medium mb-4">{t("followAlong")}</p>
-        <UiverseSocials />
+        <UiverseSocials links={{ facebook: settings.facebook, instagram: settings.instagram, tiktok: settings.tiktok }} />
       </section>
     </div>
   );

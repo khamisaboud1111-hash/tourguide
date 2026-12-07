@@ -7,7 +7,6 @@ import { authorizeStaff } from "@/lib/auth";
 import { sendReviewInvitationEmail } from "@/lib/email";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import DOMPurify from "isomorphic-dompurify";
 
 // Rate limiter: 5 reviews / 60s per IP (future bug: spam)
 const _rate = new Map<string, number[]>();
@@ -58,6 +57,7 @@ export async function submitReview(formData: FormData): Promise<SubmitReviewResu
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };
   }
   const data = parsed.data;
+  const { default: DOMPurify } = await import("isomorphic-dompurify");
   // Sanitize to prevent stored XSS (defense in depth — React escapes, but future dangerouslySetInnerHTML would not)
   const cleanName = DOMPurify.sanitize(data.customerName, { ALLOWED_TAGS: [] });
   const cleanReview = DOMPurify.sanitize(data.review, { ALLOWED_TAGS: [] });
@@ -142,6 +142,7 @@ export async function submitVerifiedReview(formData: FormData): Promise<SubmitVe
   const invite = Array.isArray(invites) ? invites[0] : null;
   if (inviteError || !invite) return { ok: false, error: "This review link is invalid or has expired." };
 
+  const { default: DOMPurify } = await import("isomorphic-dompurify");
   const cleanReview = DOMPurify.sanitize(reviewText, { ALLOWED_TAGS: [] });
   const spamReason = detectSpam(cleanReview);
   let photoUrl: string | null = null;

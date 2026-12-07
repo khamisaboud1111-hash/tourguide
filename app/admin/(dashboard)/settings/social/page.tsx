@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Button, Input, Card } from "@/components/admin/AdminForms";
 import { useLang } from "@/lib/i18n/context";
 import { business } from "@/lib/constants";
 import { saveSocialSettings } from "@/app/actions/siteSettings";
+import { createClient } from "@/lib/supabase/client";
 
 export default function AdminSocialSettingsPage() {
   const { t } = useLang();
   const [form, setForm] = useState({
     facebook: business.facebook,
     instagram: business.instagram,
+    tiktok: business.tiktok,
     twitter: `https://twitter.com/${business.name.replace(/\s+/g, "").toLowerCase()}`,
     youtube: business.tiktok.replace("tiktok.com", "youtube.com"),
     whatsapp: `+${business.whatsappNumber}`,
@@ -18,6 +20,26 @@ export default function AdminSocialSettingsPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.from("website_settings").select("key, value").eq("section", "social").then(({ data }) => {
+      const values = new Map((data ?? []).map((row) => [row.key, row.value]));
+      const pick = (key: string) => {
+        const value = values.get(key);
+        return typeof value === "string" ? value : "";
+      };
+      setForm((current) => ({
+        ...current,
+        facebook: pick("facebook") || current.facebook,
+        instagram: pick("instagram") || current.instagram,
+        tiktok: pick("tiktok") || current.tiktok,
+        twitter: pick("twitter") || current.twitter,
+        youtube: pick("youtube") || current.youtube,
+        whatsapp: pick("whatsapp") || current.whatsapp,
+      }));
+    });
+  }, []);
 
   const update = (key: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -27,6 +49,7 @@ export default function AdminSocialSettingsPage() {
     const fd = new FormData();
     fd.set("facebook", form.facebook);
     fd.set("instagram", form.instagram);
+    fd.set("tiktok", form.tiktok);
     fd.set("twitter", form.twitter);
     fd.set("youtube", form.youtube);
     fd.set("whatsapp", form.whatsapp);
@@ -55,6 +78,7 @@ export default function AdminSocialSettingsPage() {
           <div className="space-y-4">
             <Input label={t("adminFacebookLabel")} value={form.facebook} onChange={update("facebook")} />
             <Input label={t("adminInstagramLabel")} value={form.instagram} onChange={update("instagram")} />
+            <Input label="TikTok" value={form.tiktok} onChange={update("tiktok")} />
             <Input label={t("adminTwitterLabel")} value={form.twitter} onChange={update("twitter")} />
             <Input label={t("adminYoutubeLabel")} value={form.youtube} onChange={update("youtube")} />
             <Input label={t("adminWhatsAppNumberLabel")} value={form.whatsapp} onChange={update("whatsapp")} />

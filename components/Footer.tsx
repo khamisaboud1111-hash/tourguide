@@ -1,16 +1,24 @@
 import Link from "next/link";
 import { AtSign, Mail, Phone, MapPin, ArrowRight, MessageCircle } from "lucide-react";
 import { FacebookIcon, TikTokIcon } from "@/components/SocialIcons";
-import { business, waLink } from "@/lib/constants";
+import { business, waLinkTo } from "@/lib/constants";
+import type { SiteSettings } from "@/lib/site-settings";
 import Logo from "./Logo";
 import DoorMotifDivider from "./DoorMotifDivider";
 import { getLang, tServer } from "@/lib/i18n/server";
 
-export default function Footer() {
+export default function Footer({ settings }: { settings?: SiteSettings }) {
   const lang = (() => {
     try { return getLang(); } catch { return "en" as const; }
   })();
   const t = (k: string) => tServer(k, lang);
+  const name = settings?.name ?? business.name;
+  const email = settings?.email ?? business.email;
+  const phone = settings?.phoneDisplay ?? business.phoneDisplay;
+  const facebook = settings?.facebook ?? business.facebook;
+  const instagram = settings?.instagram ?? business.instagram;
+  const tiktok = settings?.tiktok ?? business.tiktok;
+  const whatsappNumber = settings?.whatsappNumber ?? business.whatsappNumber;
   return (
     <footer className="bg-indigo-800 text-stone-100">
       <DoorMotifDivider tone="onDark" className="opacity-80" />
@@ -33,7 +41,7 @@ export default function Footer() {
               {t("planTrip")} <ArrowRight size={16} />
             </Link>
             <a
-              href={waLink(`Hi ${business.guideName}, I'd like to plan a trip to Zanzibar.`)}
+              href={waLinkTo(whatsappNumber, `Hi ${business.guideName}, I'd like to plan a trip to Zanzibar.`)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-stone-50/20 bg-transparent text-stone-50 px-6 py-3.5 text-sm font-medium hover:bg-stone-50/10 transition-colors"
@@ -47,7 +55,7 @@ export default function Footer() {
       <div className="container-page py-10 grid gap-10 md:grid-cols-12 border-t border-indigo-700/60">
         <div className="md:col-span-5">
           <Logo variant="light" size="sm" href={null} />
-          <p className="mt-2 text-saffron-300 text-xs uppercase tracking-[0.12em] font-medium">{business.name}</p>
+          <p className="mt-2 text-saffron-300 text-xs uppercase tracking-[0.12em] font-medium">{name}</p>
           <p className="mt-3 text-stone-300 text-sm leading-relaxed max-w-sm">
             {business.guideBioShort}
           </p>
@@ -87,13 +95,13 @@ export default function Footer() {
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-700 border border-indigo-600 shrink-0">
                 <Phone size={14} className="text-saffron-300" />
               </span>
-              <span>{business.phoneDisplay}</span>
+              <span>{phone}</span>
             </li>
             <li className="flex items-center gap-2.5">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-700 border border-indigo-600 shrink-0">
                 <Mail size={14} className="text-saffron-300" />
               </span>
-              <a href={`mailto:${business.email}`} className="hover:text-white transition-colors">{business.email}</a>
+              <a href={`mailto:${email}`} className="hover:text-white transition-colors">{email}</a>
             </li>
             <li className="flex items-center gap-2.5">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-700 border border-indigo-600 shrink-0">
@@ -105,19 +113,19 @@ export default function Footer() {
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-700 border border-indigo-600 shrink-0">
                 <AtSign size={14} className="text-saffron-300" />
               </span>
-              <a href={business.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Instagram</a>
+              <a href={instagram} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Instagram</a>
             </li>
             <li className="flex items-center gap-2.5">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-700 border border-indigo-600 shrink-0">
                 <FacebookIcon size={14} className="text-saffron-300" />
               </span>
-              <a href={business.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Facebook — Abdul Hamid</a>
+              <a href={facebook} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Facebook — Abdul Hamid</a>
             </li>
             <li className="flex items-center gap-2.5">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-700 border border-indigo-600 shrink-0">
                 <TikTokIcon size={14} className="text-saffron-300" />
               </span>
-              <a href={business.tiktok} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">TikTok — Sitmeir Tour &amp; Travel</a>
+              <a href={tiktok} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">TikTok — Sitmeir Tour &amp; Travel</a>
             </li>
           </ul>
         </div>
@@ -125,7 +133,7 @@ export default function Footer() {
 
       <div className="border-t border-indigo-600/60">
         <div className="container-page py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-stone-400">
-          <p>© {new Date().getFullYear()} {business.name}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {name}. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <Link href="/contact" className="hover:text-stone-200 transition-colors">{t("cancellation")}</Link>
             <span className="h-3 w-px bg-indigo-600" />

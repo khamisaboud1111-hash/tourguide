@@ -127,6 +127,7 @@ export async function saveSocialSettings(formData: FormData) {
   await authorizeStaff("update social settings");
   const facebook = String(formData.get("facebook") ?? "");
   const instagram = String(formData.get("instagram") ?? "");
+  const tiktok = String(formData.get("tiktok") ?? "");
   const twitter = String(formData.get("twitter") ?? "");
   const youtube = String(formData.get("youtube") ?? "");
   const whatsapp = String(formData.get("whatsapp") ?? "");
@@ -134,14 +135,18 @@ export async function saveSocialSettings(formData: FormData) {
   await Promise.all([
     upsertWebsiteSetting("social", "facebook", facebook),
     upsertWebsiteSetting("social", "instagram", instagram),
+    upsertWebsiteSetting("social", "tiktok", tiktok),
     upsertWebsiteSetting("social", "twitter", twitter),
     upsertWebsiteSetting("social", "youtube", youtube),
     upsertWebsiteSetting("social", "whatsapp", whatsapp),
     upsertBusinessSetting("social", "facebook", facebook),
     upsertBusinessSetting("social", "instagram", instagram),
+    upsertBusinessSetting("social", "tiktok", tiktok),
     upsertBusinessSetting("social", "whatsapp", whatsapp),
   ]);
   revalidatePath("/");
+  revalidatePath("/about");
+  revalidatePath("/contact");
   revalidatePath("/admin/settings/social");
   return { ok: true };
 }

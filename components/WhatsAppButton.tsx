@@ -2,11 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
-import { business, waLink } from "@/lib/constants";
+import { business, waLinkTo } from "@/lib/constants";
 import { track } from "@/lib/analytics";
 import { useLang } from "@/lib/i18n/context";
 
-export default function WhatsAppButton() {
+export default function WhatsAppButton({ whatsappNumber = business.whatsappNumber }: { whatsappNumber?: string }) {
   const { t } = useLang();
   const pathname = usePathname();
   if (pathname?.startsWith("/admin")) return null;
@@ -27,7 +27,7 @@ export default function WhatsAppButton() {
   return (
     <a
       onClick={() => track("whatsapp_clicked", { page: pathname ?? "unknown" })}
-      href={waLink(text)}
+      href={waLinkTo(whatsappNumber, text)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}

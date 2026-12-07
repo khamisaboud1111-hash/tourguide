@@ -1,22 +1,27 @@
 import { business } from "@/lib/constants";
+import type { SiteSettings } from "@/lib/site-settings";
 
-export function LocalBusinessJsonLd() {
+export function LocalBusinessJsonLd({ settings }: { settings?: SiteSettings }) {
   const data = {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
-    name: business.name,
-    description: business.guideBioShort,
+    name: settings?.name ?? business.name,
+    description: settings?.aboutBody ?? business.guideBioShort,
     address: {
       "@type": "PostalAddress",
       addressLocality: "Stone Town",
       addressRegion: "Zanzibar",
       addressCountry: "TZ",
     },
-    telephone: business.phoneDisplay,
-    email: business.email,
+    telephone: settings?.phoneDisplay ?? business.phoneDisplay,
+    email: settings?.email ?? business.email,
     url: process.env.NEXT_PUBLIC_SITE_URL || "https://example.com",
     areaServed: "Zanzibar",
-    sameAs: [business.facebook, business.instagram, business.tiktok].filter(Boolean),
+    sameAs: [
+      settings?.facebook ?? business.facebook,
+      settings?.instagram ?? business.instagram,
+      settings?.tiktok ?? business.tiktok,
+    ].filter(Boolean),
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }

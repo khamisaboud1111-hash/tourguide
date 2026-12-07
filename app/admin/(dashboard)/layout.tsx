@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -14,6 +14,7 @@ import { business } from "@/lib/constants";
 import ThemeToggle from "@/components/ThemeToggle";
 import BookingNotifier from "@/components/admin/BookingNotifier";
 import { useLang } from "@/lib/i18n/context";
+import { createClient } from "@/lib/supabase/client";
 
 type NavItem = { href: string; labelKey: string; icon: React.ComponentType<{ size?: number | string; className?: string }> };
 type NavGroup = { titleKey: string; items: NavItem[]; collapsible?: boolean };
@@ -68,6 +69,28 @@ export default function AdminDashboardLayout({ children }: { children: React.Rea
   const enActive = lang === "en";
   const swActive = lang === "sw";
   const closeDrawer = () => setDrawerOpen(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const supabase = createClient();
+    const load = async () => {
+      const { count } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("is_read", false);
+      setUnreadCount(count ?? 0);
+    };
+    void load();
+    const interval = setInterval(load, 8000);
+    const channel = supabase
+      .channel("admin-sidebar-notifications")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, () => void load())
+      .subscribe();
+    return () => {
+      clearInterval(interval);
+      void supabase.removeChannel(channel);
+    };
+  }, []);
 
   const isActive = (href: string) => pathname === href || (href !== "/admin" && pathname.startsWith(href + "/"));
 
@@ -113,7 +136,12 @@ export default function AdminDashboardLayout({ children }: { children: React.Rea
                         isActive(item.href) ? "bg-indigo-50 text-indigo-700 font-medium" : "text-stone-700 hover:bg-stone-100"
                       }`}
                     >
-                      <item.icon size={16} /> {t(item.labelKey)}
+                      <item.icon size={16} /> <span className="flex-1">{t(item.labelKey)}</span>
+                      {item.href === "/admin/notifications" && unreadCount > 0 && (
+                        <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-clove-600 px-1.5 text-[10px] font-bold text-white">
+                          {unreadCount}
+                        </span>
+                      )}
                     </Link>
                   ))}
                 </div>

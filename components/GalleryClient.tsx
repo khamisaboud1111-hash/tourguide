@@ -70,7 +70,7 @@ export default function GalleryClient() {
             <section key={rowIndex} className="rounded-2xl border border-stone-200 bg-white p-3 md:p-4">
               <div className="mb-2 flex items-center justify-between px-1">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">
-                  {t("gallerySwipeHint").replace("{count}", String(row.length))}
+                  Row {rowIndex + 1} · {row.length} photos · tap to view full screen HD
                 </p>
                 <div className="flex gap-1.5">
                   <button type="button" onClick={() => scrollRow(rowIndex, -1)} aria-label={t("previousImage")} className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 text-stone-700 hover:bg-stone-100">
@@ -127,26 +127,29 @@ export default function GalleryClient() {
             onKeyDown={onKey}
             tabIndex={-1}
             autoFocus
-            className="fixed inset-0 z-[70] flex flex-col bg-indigo-950/95 backdrop-blur"
+            className="fixed inset-0 z-[70] flex flex-col bg-stone-950/95 backdrop-blur"
             role="dialog"
             aria-modal="true"
             aria-label={t("galleryLightbox")}
           >
             <div className="flex items-center justify-between px-4 py-4 text-white md:px-6">
-              <p className="truncate text-sm">{current.alt} — {open + 1} / {allPhotos.length}</p>
+              <div className="flex min-w-0 items-center gap-2">
+                <p className="truncate text-sm">{current.alt} — {open + 1} / {allPhotos.length}</p>
+                <span className="shrink-0 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide">HD</span>
+              </div>
               <button onClick={() => setOpen(null)} aria-label={t("close")} className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
                 <X size={18} />
               </button>
             </div>
             <div className="relative flex flex-1 items-center justify-center p-4">
               <Image
-                src={resolveGallerySrc(current.seed, 1920, 1080)}
+                src={resolveGallerySrc(current.seed, 2400, 1800)}
                 alt={current.alt}
                 fill
-                className="object-contain p-4 md:p-10"
+                className="object-contain"
                 sizes="100vw"
-                quality={85}
-                unoptimized={current.seed.startsWith("http")}
+                quality={100}
+                unoptimized
               />
               <button onClick={prev} aria-label={t("previous")} className="absolute left-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/25 md:left-8">
                 <ChevronLeft size={20} />

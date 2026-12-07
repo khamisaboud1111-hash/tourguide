@@ -5,7 +5,8 @@ import TourCard from "@/components/TourCard";
 import TestimonialCard, { type Testimonial } from "@/components/TestimonialCard";
 import DoorMotifDivider from "@/components/DoorMotifDivider";
 import SectionHeading from "@/components/ui/SectionHeading";
-import { business, waLink } from "@/lib/constants";
+import { business, waLinkTo } from "@/lib/constants";
+import { getSiteSettings } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
 import { rowToTour, TOUR_LIST_COLUMNS } from "@/lib/tours";
 import { attachTourRatings } from "@/lib/tour-ratings";
@@ -43,6 +44,7 @@ const testimonials: Testimonial[] = [
 export default async function HomePage() {
   const lang = getLang();
   const t = (k: string) => tServer(k, lang);
+  const siteSettings = await getSiteSettings();
   const supabase = await createClient();
   // Parallel fetches — sequential awaits stacked transatlantic latency on every visit.
   const [{ data }, { data: hpSettings }] = await Promise.all([
@@ -61,6 +63,10 @@ export default async function HomePage() {
     // value is jsonb — may be string like "See Zanzibar..." or JSON string
     return typeof v === "string" ? v : String(v);
   };
+  const heroTitle = hp("hero_title", `${t("heroTitle1")} ${t("heroTitle2")}`);
+  const heroWords = heroTitle.split(" ");
+  const heroLine1 = heroWords.slice(0, 2).join(" ");
+  const heroLine2 = heroWords.slice(2).join(" ");
 
   const values = [
     { icon: ShieldCheck, title: t("licensedLocal"), body: lang === "sw" ? "Kila ziara inaongozwa moja kwa moja — leseni na maarifa ya Stone Town." : t("whyDesc") },
@@ -97,10 +103,10 @@ export default async function HomePage() {
             </HeroItem>
             <HeroItem>
               <h1 className="mt-4 font-display text-[2.7rem] font-medium leading-[0.92] text-balance sm:text-6xl md:text-7xl">
-                <span className="block italic">{t("heroTitle1")}</span>
-                <span className="block italic text-saffron-200">{t("heroTitle2")}</span>
+                <span className="block italic">{heroLine1}</span>
+                <span className="block italic text-saffron-200">{heroLine2}</span>
               </h1>
-              <p className="sr-only">{t("heroTitle1")} {t("heroTitle2")}</p>
+              <p className="sr-only">{heroTitle}</p>
             </HeroItem>
             <HeroItem>
               <p className="mt-5 max-w-2xl text-sm leading-relaxed text-stone-100 sm:text-base">{hp("hero_subtitle", t("heroDesc"))}</p>
@@ -108,9 +114,9 @@ export default async function HomePage() {
             <HeroItem>
               <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
                 <Link href="/tours" className="inline-flex items-center justify-center gap-2 rounded-full bg-clove-500 px-6 py-3.5 text-sm font-semibold text-white shadow-floating transition-colors hover:bg-clove-600">
-                  {t("explore")} <ArrowRight size={17} />
+                  {hp("cta_text", t("explore"))} <ArrowRight size={17} />
                 </Link>
-                <a href={waLink(`Hi ${business.guideName}, I'd like to ask about a tour.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/80 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                <a href={waLinkTo(siteSettings.whatsappNumber,`Hi ${business.guideName}, I'd like to ask about a tour.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/80 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
                   <MessageCircle size={17} /> {t("chatWhatsApp")}
                 </a>
               </div>
@@ -174,7 +180,7 @@ export default async function HomePage() {
       <section id="why-local" className="container-page py-12 md:py-20">
         <div className="grid md:grid-cols-12 gap-8 md:gap-10 items-start">
           <div className="md:col-span-5">
-            <SectionHeading kicker={t("whyExpKicker")} title={t("whyExpTitle")} description={`${t("whyExpDesc1")} ${t("whyExpDesc2")}`} />
+            <SectionHeading kicker={t("whyExpKicker")} title={hp("about_title", t("whyExpTitle"))} description={hp("about_body", `${t("whyExpDesc1")} ${t("whyExpDesc2")}`)} />
             <div className="mt-8 grid grid-cols-2 gap-4">
               {whyLocal.map((w) => (
                 <div key={w.k} className="rounded-2xl bg-stone-100 border border-stone-200 p-4">
@@ -260,7 +266,7 @@ export default async function HomePage() {
                 <Link href={`/tours/${featured.slug}`} className="inline-flex items-center gap-2 rounded-full bg-clove-600 text-stone-50 px-6 py-3 text-sm font-medium hover:bg-clove-700 transition-colors shadow-soft">
                   {t("viewExperience")} <ArrowRight size={16} />
                 </Link>
-                <a href={waLink(`Hi ${business.guideName}, I'd like to book the ${featured.title} tour.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-6 py-3 text-sm font-medium hover:border-clove-300 hover:text-clove-700 transition-colors">
+                <a href={waLinkTo(siteSettings.whatsappNumber,`Hi ${business.guideName}, I'd like to book the ${featured.title} tour.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-6 py-3 text-sm font-medium hover:border-clove-300 hover:text-clove-700 transition-colors">
                   <MessageCircle size={16} /> {t("askAbout")}
                 </a>
               </div>
@@ -282,7 +288,7 @@ export default async function HomePage() {
             <p className="text-stone-600 leading-relaxed max-w-xl">{business.guideBioShort}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/about" className="inline-flex items-center gap-1.5 text-clove-700 font-medium text-sm hover:gap-2.5 transition-all">{t("readStory")} <ArrowRight size={16} /></Link>
-              <a href={waLink(`Hi ${business.guideName}, I'd love to hear more about your tours.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-2.5 text-sm font-medium hover:border-lagoon-300 hover:text-lagoon-700 transition-colors">
+              <a href={waLinkTo(siteSettings.whatsappNumber,`Hi ${business.guideName}, I'd love to hear more about your tours.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-2.5 text-sm font-medium hover:border-lagoon-300 hover:text-lagoon-700 transition-colors">
                 <MessageCircle size={16} /> {t("sayHello")}
               </a>
             </div>

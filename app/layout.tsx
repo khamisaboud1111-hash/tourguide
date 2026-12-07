@@ -14,10 +14,12 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import BookingSuccessOverlayHost from "@/components/BookingSuccessOverlayHost";
+import PublicOnly from "@/components/PublicOnly";
 import { LocalBusinessJsonLd } from "@/components/StructuredData";
 import { LanguageProvider } from "@/lib/i18n/context";
 import { getLang } from "@/lib/i18n/server";
 import { business } from "@/lib/constants";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export const metadata: Metadata = {
   title: `${business.name} — ${business.tagline}`,
@@ -32,20 +34,25 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const lang = getLang();
+  const settings = await getSiteSettings();
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
       <body className="font-body bg-stone-50 text-stone-900 antialiased">
         <LanguageProvider initialLang={lang}>
-          <Navbar />
+          <PublicOnly>
+            <Navbar />
+          </PublicOnly>
           <main id="main-content">{children}</main>
-          <Footer />
-          <WhatsAppButton />
+          <PublicOnly>
+            <Footer settings={settings} />
+            <WhatsAppButton whatsappNumber={settings.whatsappNumber} />
+          </PublicOnly>
           <BookingSuccessOverlayHost />
-          <LocalBusinessJsonLd />
+          <LocalBusinessJsonLd settings={settings} />
         </LanguageProvider>
       </body>
     </html>

@@ -23,3 +23,9 @@ export function waLink(prefillText?: string) {
   const base = `https://wa.me/${business.whatsappNumber}`;
   return prefillText ? `${base}?text=${encodeURIComponent(prefillText)}` : base;
 }
+
+export function waLinkTo(number: string, prefillText?: string) {
+  const digits = number.replace(/[^\d]/g, "").replace(/^0/, "255");
+  const base = `https://wa.me/${digits || business.whatsappNumber}`;
+  return prefillText ? `${base}?text=${encodeURIComponent(prefillText)}` : base;
+}
