@@ -1,14 +1,13 @@
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { EXPERIENCE_CATEGORIES } from "@/lib/experience-categories";
 import { resolveGallerySrc } from "@/lib/gallery-photos";
-import { useLang } from "@/lib/i18n/context";
+import { getLang, tServer } from "@/lib/i18n/server";
 
 export default function CategoryCards({ counts }: { counts: Record<string, number> }) {
-  const { t } = useLang();
+  const lang = getLang();
+  const t = (key: string) => tServer(key, lang);
   return (
     <section className="mt-12">
       <h2 className="font-display text-2xl md:text-3xl font-semibold">{t("browseByCategory")}</h2>

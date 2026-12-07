@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Plus, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
+import { Plus, Pencil, Trash2, Eye, EyeOff, ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { placeholderPhoto } from "@/lib/placeholder";
 import { deleteTour, togglePublish } from "@/app/actions/tours";
 import { getLang, tServer } from "@/lib/i18n/server";
 
@@ -36,16 +38,26 @@ export default async function AdminToursPage() {
         )}
         {tours?.map((tour) => (
           <div key={tour.id} className="flex items-center justify-between gap-4 p-5">
-            <div className="min-w-0">
-              <p className="font-medium text-stone-900 truncate">{tour.title}</p>
-              <p className="text-sm text-stone-500">
-                {tour.category} · ${tour.price_usd} ·{" "}
-                <span className={tour.is_published ? "text-lagoon-700" : "text-stone-400"}>
-                  {tour.is_published ? tServer("adminPublished", lang) : tServer("adminHidden", lang)}
-                </span>
-              </p>
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+                <Image src={placeholderPhoto(tour.photo_seed, 320, 200)} alt={tour.title} fill sizes="80px" className="object-cover" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-medium text-stone-900 truncate">{tour.title}</p>
+                <p className="text-sm text-stone-500 truncate">
+                  {tour.category} · {tour.price_usd > 0 ? `$${tour.price_usd}` : "Contact for price"} ·{" "}
+                  <span className={tour.is_published ? "text-lagoon-700" : "text-stone-400"}>
+                    {tour.is_published ? tServer("adminPublished", lang) : tServer("adminHidden", lang)}
+                  </span>
+                </p>
+              </div>
             </div>
             <div className="flex items-center gap-1 shrink-0">
+              {tour.is_published && (
+                <Link href={`/tours/${tour.slug}`} target="_blank" className="p-2 text-stone-500 hover:text-lagoon-700 rounded-lg hover:bg-stone-100" title="View on live site">
+                  <ExternalLink size={18} />
+                </Link>
+              )}
               <form action={togglePublish.bind(null, tour.id, !tour.is_published)}>
                 <button
                   type="submit"

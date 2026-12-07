@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import ReportReviewButton from "@/components/ReportReviewButton";
 import { maskName, countryWithFlag } from "@/lib/review-display";
@@ -114,6 +115,11 @@ export default function ReviewsCarousel({ reviews, lang, labels }: { reviews: To
             </div>
             <blockquote className="mt-2 text-sm text-stone-700 leading-relaxed line-clamp-6">“{r.review}”</blockquote>
             {r.tour_title && <p className="mt-2 text-xs font-medium text-clove-700 truncate">{r.tour_title}</p>}
+            {r.photo_url && (
+              <a href={r.photo_url} target="_blank" rel="noopener noreferrer" className="mt-3 block overflow-hidden rounded-xl border border-stone-200">
+                <Image src={r.photo_url} alt={`Photo from ${maskName(r.customer_name)}`} width={400} height={260} unoptimized className="h-32 w-full object-cover" />
+              </a>
+            )}
             {r.admin_response && (
               <div className="mt-3 rounded-xl bg-stone-50 border border-stone-200 p-3">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">{labels.adminResponse}</p>

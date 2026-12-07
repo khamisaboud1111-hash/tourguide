@@ -32,21 +32,22 @@ export default function CursorTrailContact() {
     let pointer = { x: -1000, y: -1000, active: false };
     let lastEmit = 0;
 
-    // Procedural film grain (drawn each frame, cheap)
+    let grainPattern: CanvasPattern | null = null;
     function drawGrain() {
-      const img = ctx!.createImageData(64, 64);
-      for (let i = 0; i < img.data.length; i += 4) {
-        const v = Math.floor(Math.random() * 255);
-        img.data[i] = v;
-        img.data[i + 1] = v;
-        img.data[i + 2] = v;
-        img.data[i + 3] = 12; // very subtle alpha
+      if (!grainPattern) {
+        const img = ctx!.createImageData(64, 64);
+        for (let i = 0; i < img.data.length; i += 4) {
+          const v = Math.floor(Math.random() * 255);
+          img.data[i] = v;
+          img.data[i + 1] = v;
+          img.data[i + 2] = v;
+          img.data[i + 3] = 12;
+        }
+        grainPattern = ctx!.createPattern(makeCanvas(img), "repeat");
       }
-      // draw tiled
-      const pattern = ctx!.createPattern(makeCanvas(img), "repeat");
-      if (pattern) {
+      if (grainPattern) {
         ctx!.globalAlpha = 0.35;
-        ctx!.fillStyle = pattern;
+        ctx!.fillStyle = grainPattern;
         ctx!.fillRect(0, 0, width, height);
         ctx!.globalAlpha = 1;
       }

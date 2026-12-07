@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition, useMemo, useEffect, useCallback } from "react";
-import { Link2, Check, ImageOff, X, Trash2, Eye, ChevronLeft, ChevronRight, FolderOpen, Maximize2 } from "lucide-react";
+import Link from "next/link";
+import { Link2, Check, ImageOff, X, Trash2, Eye, ChevronLeft, ChevronRight, FolderOpen, Maximize2, ExternalLink } from "lucide-react";
 import { deleteMedia, setHeroImage, hideGallerySeed, unhideGallerySeed, hideHeroSeed, unhideHeroSeed, clearHeroOverride } from "@/app/actions/media";
 
 // Thumbnail with graceful fallback — if a stored URL ever breaks, the admin
@@ -139,13 +140,22 @@ export function FolderBrowser({ folders }: { folders: UploadFolder[] }) {
         <h3 className="font-display text-base font-semibold truncate">{open.title} ({open.items.length})</h3>
         <p className="text-xs text-stone-500 mt-1 mb-3">{open.hint}</p>
         <UploadGrid items={open.items} />
-        <button
-          type="button"
-          onClick={() => setOpenPrefix(null)}
-          className="mt-2 w-full rounded-lg border border-clove-300 bg-clove-50 text-clove-700 px-3 py-1.5 text-xs font-medium hover:bg-clove-100 transition-colors"
-        >
-          Add images to {open.title}
-        </button>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setOpenPrefix(null)}
+            className="flex-1 rounded-lg border border-clove-300 bg-clove-50 text-clove-700 px-3 py-1.5 text-xs font-medium hover:bg-clove-100 transition-colors"
+          >
+            Add images to {open.title}
+          </button>
+          <Link
+            href={open.prefix === "hero" ? "/" : open.prefix === "gallery" ? "/gallery" : "/tours"}
+            target="_blank"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-lagoon-300 px-3 py-1.5 text-xs font-medium text-lagoon-700 hover:bg-lagoon-50 transition-colors"
+          >
+            View live <ExternalLink size={12} />
+          </Link>
+        </div>
       </div>
     );
   }

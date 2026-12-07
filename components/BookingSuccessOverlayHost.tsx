@@ -3,18 +3,35 @@
 import { useEffect, useState } from "react";
 import BookingSuccessOverlay from "@/components/BookingSuccessOverlay";
 
+type BookingSuccessDetail = {
+  reference?: string;
+  tourTitle?: string;
+  requestedDate?: string;
+  partySize?: number;
+  pickupLocation?: string;
+};
+
 export default function BookingSuccessOverlayHost() {
-  const [reference, setReference] = useState<string | null>(null);
+  const [detail, setDetail] = useState<BookingSuccessDetail | null>(null);
 
   useEffect(() => {
     const handleSuccess = (event: Event) => {
-      const detail = (event as CustomEvent<{ reference?: string }>).detail;
-      setReference(detail?.reference ?? "");
+      const data = (event as CustomEvent<BookingSuccessDetail>).detail;
+      setDetail(data ?? {});
     };
     window.addEventListener("booking-success", handleSuccess);
     return () => window.removeEventListener("booking-success", handleSuccess);
   }, []);
 
-  if (reference === null) return null;
-  return <BookingSuccessOverlay reference={reference} onClose={() => setReference(null)} />;
+  if (detail === null) return null;
+  return (
+    <BookingSuccessOverlay
+      reference={detail.reference ?? ""}
+      tourTitle={detail.tourTitle}
+      requestedDate={detail.requestedDate}
+      partySize={detail.partySize}
+      pickupLocation={detail.pickupLocation}
+      onClose={() => setDetail(null)}
+    />
+  );
 }

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function BookPage() {
+export default async function BookPage({ searchParams }: { searchParams: { tour?: string } }) {
   const lang = (() => { try { return getLang(); } catch { return "en" as const; } })();
   const t = (k: string) => tServer(k, lang);
   const supabase = await createClient();
@@ -33,7 +33,10 @@ export default async function BookPage() {
         {/* Booking form */}
         <div className="lg:col-span-3">
           <div className="rounded-2xl border border-stone-200 bg-white shadow-card p-6 md:p-8">
-            <BookOnlineForm tours={tours.map((t) => ({ id: t.id ?? "", slug: t.slug, title: t.title, priceUsd: t.priceUsd, duration: t.duration, groupSize: t.groupSize }))} />
+            <BookOnlineForm
+              tours={tours.map((t) => ({ id: t.id ?? "", slug: t.slug, title: t.title, priceUsd: t.priceUsd, duration: t.duration, groupSize: t.groupSize }))}
+              initialTourSlug={searchParams.tour}
+            />
           </div>
         </div>
 

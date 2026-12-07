@@ -62,7 +62,15 @@ export default function BookingForm({ tourId, tourTitle, priceUsd }: Props) {
       const res = await createBooking(formData);
       if (res.ok) {
         setResult({ ok: true, bookingId: res.bookingId, reference: res.reference });
-        window.dispatchEvent(new CustomEvent("booking-success", { detail: { reference: res.reference } }));
+        window.dispatchEvent(new CustomEvent("booking-success", {
+          detail: {
+            reference: res.reference,
+            tourTitle,
+            requestedDate,
+            partySize: travelers,
+            pickupLocation,
+          },
+        }));
         import("@/lib/analytics").then(({ track }) => track("booking_completed", { tour: tourTitle }));
       } else setResult({ ok: false, error: res.error });
     });

@@ -15,6 +15,37 @@ type BookingEmailInput = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export async function sendReviewInvitationEmail(input: {
+  customerName: string;
+  email: string;
+  tourTitle: string;
+  token: string;
+}) {
+  if (!process.env.RESEND_API_KEY) {
+    console.warn("RESEND_API_KEY not set — skipping review invitation email.");
+    return;
+  }
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://tourguide-orcin.vercel.app";
+  const link = `${siteUrl}/reviews/invite?token=${encodeURIComponent(input.token)}`;
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  await resend.emails.send({
+    from: process.env.RESEND_FROM_EMAIL || "bookings@resend.dev",
+    to: input.email,
+    subject: `How was your ${input.tourTitle} experience?`,
+    text: [
+      `Hi ${input.customerName},`,
+      "",
+      `Thank you for joining ${business.name}. If your ${input.tourTitle} experience is complete, we'd love to hear about it.`,
+      "",
+      link,
+      "",
+      "The link is personal — please don't share it.",
+      "",
+      business.name,
+    ].join("\n"),
+  });
+}
+
 export async function sendBookingEmails(input: BookingEmailInput) {
   // Booking capture already succeeded in the database at this point —
   // treat a missing key as "email not set up yet" rather than an error.

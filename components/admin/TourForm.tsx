@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import type { Tour } from "@/lib/tours";
+import { placeholderPhoto } from "@/lib/placeholder";
 import { useLang } from "@/lib/i18n/context";
 
 type TourRow = {
@@ -42,6 +43,24 @@ export default function TourForm({ action, tour }: Props) {
   const { t } = useLang();
   const [submitting, setSubmitting] = useState(false);
   const [photoPreview, setPhotoPreview] = useState<string[]>([]);
+  const [previewData, setPreviewData] = useState({
+    title: tour?.title ?? "",
+    category: tour?.category ?? "",
+    summary: tour?.summary ?? "",
+    priceUsd: tour?.price_usd ?? 0,
+    photoSeed: tour?.photo_seed ?? "tour-placeholder",
+  });
+
+  const updatePreview = (e: React.ChangeEvent<HTMLFormElement>) => {
+    const fd = new FormData(e.currentTarget);
+    setPreviewData({
+      title: String(fd.get("title") ?? ""),
+      category: String(fd.get("category") ?? ""),
+      summary: String(fd.get("summary") ?? ""),
+      priceUsd: Number(fd.get("priceUsd") ?? 0),
+      photoSeed: String(fd.get("photoSeed") ?? "tour-placeholder"),
+    });
+  };
 
   useEffect(() => () => {
     photoPreview.forEach((url) => URL.revokeObjectURL(url));
@@ -50,6 +69,7 @@ export default function TourForm({ action, tour }: Props) {
   return (
     <form
       action={action}
+      onChange={updatePreview}
       onSubmit={() => setSubmitting(true)}
       className="space-y-6 max-w-2xl"
     >
@@ -174,6 +194,32 @@ export default function TourForm({ action, tour }: Props) {
             ))}
           </div>
         )}
+      </div>
+
+      <div className="rounded-2xl border border-clove-200 bg-clove-50/40 p-4">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-clove-700">Live site preview</p>
+        <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-soft">
+          <div className="relative aspect-[16/9] bg-stone-100">
+            <Image
+              src={photoPreview[0] ?? placeholderPhoto(previewData.photoSeed, 800, 450)}
+              alt="Live tour preview"
+              fill
+              unoptimized={photoPreview.length > 0}
+              className="object-cover"
+            />
+            <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-stone-800 shadow-soft">
+              {previewData.category || "Category"}
+            </span>
+          </div>
+          <div className="p-4">
+            <p className="font-display text-xl font-semibold text-stone-900">{previewData.title || "Tour title"}</p>
+            <p className="mt-1 line-clamp-2 text-sm text-stone-600">{previewData.summary || "Tour summary"}</p>
+            <p className="mt-3 font-display text-2xl font-semibold text-lagoon-700">
+              {previewData.priceUsd > 0 ? `$${previewData.priceUsd}` : "Contact for price"}
+            </p>
+          </div>
+        </div>
+        <p className="mt-2 text-xs text-stone-500">Updates as you type. This is how the card text and image will appear on the live site.</p>
       </div>
 
       <div>

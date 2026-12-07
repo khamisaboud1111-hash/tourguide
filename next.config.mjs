@@ -46,6 +46,7 @@ const nextConfig = {
       },
     ],
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 7,
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],

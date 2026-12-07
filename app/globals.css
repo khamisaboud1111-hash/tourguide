@@ -6,23 +6,23 @@
       vars exist so non-Tailwind contexts (inline styles, JS, email) can read them ── */
 :root {
   /* Surfaces & ink */
-  --color-canvas: #FBF8F1;      /* stone.50 — warm ivory */
-  --color-surface-muted: #F5EFDD;
+  --color-canvas: #F7F1E5;
+  --color-surface-muted: #EFE7D6;
   --color-card: #FFFFFF;
-  --color-ink: #1A241F;
-  --color-ink-muted: #4A3E29;
-  --color-ink-faint: #6B5A38;
-  --color-border: #EDE3C8;
-  --color-border-strong: #E0D2AC;
+  --color-ink: #38271F;
+  --color-ink-muted: #5E4B38;
+  --color-ink-faint: #826F52;
+  --color-border: #E3D8C4;
+  --color-border-strong: #D0C1A6;
 
-  --font-fraunces: "Fraunces Variable", Georgia, "Times New Roman", serif;
-  --font-work-sans: "Work Sans Variable", Arial, Helvetica, sans-serif;
+  --font-fraunces: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-work-sans: "Manrope", Arial, Helvetica, sans-serif;
 
   /* Brand accents */
-  --color-ocean: #142825;       /* lagoon.900 — Deep Ocean ~ #0B2927 family */
-  --color-clove: #8B3A2B;       /* clove.500 — Clove / Earth */
-  --color-brass: #C08A2E;       /* saffron.500 — Brass luxury accent */
-  --color-clove-hover: #712E22; /* clove.600 */
+  --color-ocean: #087F83;
+  --color-clove: #A83F24;
+  --color-brass: #C5A45C;
+  --color-clove-hover: #8E351E;
 
   /* Radii */
   --radius-xs: 8px;

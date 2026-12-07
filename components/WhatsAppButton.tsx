@@ -9,21 +9,18 @@ import { useLang } from "@/lib/i18n/context";
 export default function WhatsAppButton() {
   const { t } = useLang();
   const pathname = usePathname();
-  // Contextual label + message
+  if (pathname?.startsWith("/admin")) return null;
+
+  const onTourDetail = pathname?.startsWith("/tours/") && pathname !== "/tours";
   let label = t("chatWithGuide");
   let text = `Hi ${business.guideName}, I'd like to ask about a tour.`;
-  let shortLabel = t("whatsapp");
 
-  if (pathname?.startsWith("/tours/") && pathname !== "/tours") {
+  if (onTourDetail) {
     label = t("askAboutThisTour");
-    shortLabel = t("askShort");
-    // slug appears in pathname — use it in message for context
     const slug = pathname.split("/").pop() || "";
-    const pretty = slug.replace(/-/g, " ");
-    text = `Hi ${business.guideName}, I'm interested in the ${pretty} tour. Is it available?`;
+    text = `Hi ${business.guideName}, I'm interested in the ${slug.replace(/-/g, " ")} tour. Is it available?`;
   } else if (pathname?.startsWith("/booking")) {
     label = t("needHelpWhatsApp");
-    shortLabel = t("help");
     text = `Hi ${business.guideName}, I have a question about my booking.`;
   }
 
@@ -34,14 +31,10 @@ export default function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 rounded-full bg-lagoon-700 text-white pl-4 pr-5 py-3.5 shadow-floating hover:bg-lagoon-800 transition-colors focus-ring"
+      className={`fixed right-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-lagoon-700 text-white shadow-floating transition-all duration-ui hover:-translate-y-0.5 hover:bg-lagoon-800 focus-ring md:right-6 ${onTourDetail ? "bottom-24 md:bottom-6" : pathname === "/" ? "bottom-32 md:bottom-6" : "bottom-5 md:bottom-6"}`}
       style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
-      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
-        <MessageCircle size={16} />
-      </span>
-      <span className="text-sm font-medium hidden sm:inline">{label}</span>
-      <span className="text-sm font-medium sm:hidden">{shortLabel}</span>
+      <MessageCircle size={24} />
     </a>
   );
 }

@@ -11,7 +11,7 @@ type Props = {
 
 // Official Sitmeir Tours & Travel logo (sitmeir-logo.png)
 // Transparent PNG, source aspect 1536x1024 (~3:2). Sized by height.
-const HEIGHTS = { md: 44, sm: 36 };
+const HEIGHTS = { md: 52, sm: 44 };
 
 export default function Logo({ className = "", href = "/", size = "md" }: Props) {
   const h = HEIGHTS[size] ?? HEIGHTS.md;

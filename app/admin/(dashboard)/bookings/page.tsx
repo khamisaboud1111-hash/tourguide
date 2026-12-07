@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { updateBookingStatus } from "@/app/actions/bookings";
+import { sendReviewInvitation } from "@/app/actions/reviews";
 import AutoSubmitSelect from "@/components/admin/AutoSubmitSelect";
 import { business } from "@/lib/constants";
 import { getLang, tServer } from "@/lib/i18n/server";
@@ -129,6 +130,13 @@ export default async function AdminBookingsPage({ searchParams }: { searchParams
                 }}>
                   <AutoSubmitSelect name="status" defaultValue={b.status} options={statusOptions} />
                 </form>
+                {b.status === "completed" && (
+                  <form action={sendReviewInvitation.bind(null, b.id)}>
+                    <button className="inline-flex items-center rounded-full border border-lagoon-300 text-lagoon-700 px-3 py-1.5 text-xs font-medium hover:bg-lagoon-50 transition-colors">
+                      {tServer("adminInviteReview", lang)}
+                    </button>
+                  </form>
+                )}
 
                 {phone && (
                   <>

@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { bookingSchema } from "@/lib/validations";
 import { calculateBookingPrice } from "@/lib/pricing";
 import { authorizeStaff } from "@/lib/auth";
-import { sendBookingEmails } from "@/lib/email";
+import { sendBookingEmails, sendReviewInvitationEmail } from "@/lib/email";
 
 export type CreateBookingResult = { ok: true; bookingId: string; reference: string } | { ok: false; error: string };
 
@@ -201,9 +201,38 @@ export async function updateBookingStatus(id: string, status: string) {
   if (!VALID_STATUSES.includes(status as BookingStatus)) throw new Error("Invalid status");
   const supabase = await createClient();
   // Fetch booking to notify visitor
-  const { data: booking } = await supabase.from("bookings").select("customer_name, customer_contact, whatsapp, tour_title_snapshot").eq("id", id).maybeSingle();
+  const { data: booking } = await supabase.from("bookings").select("tour_id, customer_name, customer_contact, whatsapp, tour_title_snapshot").eq("id", id).maybeSingle();
   const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
   if (error) throw new Error(`Couldn't update booking: ${error.message}`);
+
+  if (status === "completed" && booking) {
+    const { data: existingInvite } = await supabase.from("review_invitations").select("id").eq("booking_id", id).maybeSingle();
+    if (!existingInvite) {
+      const token = randomUUID();
+      const { error: inviteError } = await supabase.from("review_invitations").insert({
+        booking_id: id,
+        tour_id: (booking as { tour_id?: string | null }).tour_id ?? null,
+        tour_title: booking.tour_title_snapshot,
+        customer_name: booking.customer_name,
+        customer_email: booking.customer_contact?.includes("@") ? booking.customer_contact : null,
+        customer_phone: booking.whatsapp ?? booking.customer_contact ?? null,
+        token,
+      });
+      if (inviteError) {
+        console.error("Review invitation failed:", inviteError.message);
+      } else {
+        const email = booking.customer_contact?.includes("@") ? booking.customer_contact : null;
+        if (email) {
+          try {
+            await sendReviewInvitationEmail({ customerName: booking.customer_name, email, tourTitle: booking.tour_title_snapshot, token });
+            await supabase.from("review_invitations").update({ status: "sent", sent_at: new Date().toISOString() }).eq("booking_id", id);
+          } catch (e) {
+            console.error("Review invitation email failed:", e);
+          }
+        }
+      }
+    }
+  }
   // Notify visitor via email (if provided) and WhatsApp (if provided) when accepted/confirmed/cancelled
   if (booking && (status === "confirmed" || status === "accepted" || status === "cancelled")) {
     const isAccepted = status === "confirmed" || status === "accepted";

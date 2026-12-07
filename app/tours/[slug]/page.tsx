@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Clock, Users, Gauge, Check, X, MessageCircle, ArrowLeft, MapPin, ShieldCheck, ChevronRight, Star } from "lucide-react";
-import { rowToTour } from "@/lib/tours";
+import { rowToTour, TOUR_DETAIL_COLUMNS, TOUR_LIST_COLUMNS } from "@/lib/tours";
 import { placeholderPhoto } from "@/lib/placeholder";
 import { business, waLink } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
@@ -12,19 +13,25 @@ import BookingForm from "@/components/BookingForm";
 import ImageGallery from "@/components/ImageGallery";
 import StickyBookingBar from "@/components/StickyBookingBar";
 import TourCard from "@/components/TourCard";
+import TourHighlights from "@/components/TourHighlights";
 import ReviewForm from "@/components/ReviewForm";
 import ReportReviewButton from "@/components/ReportReviewButton";
 import { maskName, countryWithFlag } from "@/lib/review-display";
 import { getLang, tServer } from "@/lib/i18n/server";
-import { getPublishedReviews, aggregateRating } from "@/lib/reviews";
+import { getPublishedReviews, aggregateRating, starDistribution } from "@/lib/reviews";
 import { TourJsonLd, BreadcrumbJsonLd } from "@/components/StructuredData";
 
 export const dynamic = "force-dynamic";
 
+const getTour = cache(async (slug: string) => {
+  const supabase = await createClient();
+  const { data } = await supabase.from("tours").select(TOUR_DETAIL_COLUMNS).eq("slug", slug).maybeSingle();
+  return data;
+});
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const supabase = await createClient();
-  const { data } = await supabase.from("tours").select("*").eq("slug", slug).single();
+  const data = await getTour(slug);
   if (!data) return {};
   const tour = rowToTour(data);
   return {
@@ -83,17 +90,18 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
   const t = (k: string) => tServer(k, lang);
   const { slug } = await params;
   const supabase = await createClient();
-  const { data } = await supabase.from("tours").select("*").eq("slug", slug).single();
+  const data = await getTour(slug);
   if (!data) notFound();
   const tour = rowToTour(data);
 
-  const { data: relatedRows } = await supabase.from("tours").select("*").eq("is_published", true).neq("slug", slug).limit(3);
+  const [{ data: relatedRows }, { data: tourMedia }, reviews] = await Promise.all([
+    supabase.from("tours").select(TOUR_LIST_COLUMNS).eq("is_published", true).neq("slug", slug).limit(3),
+    supabase.from("media_assets").select("public_url, alt_text").eq("associated_tour_id", tour.id ?? "").order("created_at", { ascending: true }).limit(12),
+    getPublishedReviews(tour.id),
+  ]);
   const related = (relatedRows ?? []).map(rowToTour);
 
   const bookingMessage = `Hi ${business.guideName}, I'd like to book the ${tour.title} tour.`;
-
-  // Build gallery — priority: admin-uploaded media_assets for this tour, then dedicated real-photo galleries, then seed variants. Ensures multiple uploaded photos appear on live site.
-  const { data: tourMedia } = await supabase.from("media_assets").select("public_url, alt_text").eq("associated_tour_id", tour.id ?? "").order("created_at", { ascending: true }).limit(12);
   const uploaded = (tourMedia ?? []).filter((m) => (m as { public_url: string | null }).public_url).map((m) => (m as { public_url: string; alt_text: string | null }).public_url);
   const dedicated = tour.slug === "jozani-forest-tour"
     ? ["zanzibar_jozani_01", "zanzibar_jozani_02", "zanzibar_jozani_03", "zanzibar_jozani_04", "zanzibar_jozani_05", "zanzibar_jozani_06"]
@@ -128,9 +136,8 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
   const whatToBringList = tour.whatToBring && tour.whatToBring.length > 0 ? tour.whatToBring : ["Comfortable shoes", "Sunscreen, water, camera", "Light scarf for Stone Town"];
   const cancellationText = tour.cancellationPolicy || t("cancellationDesc");
 
-  // Real reviews only — aggregate shown only when genuine reviews exist
-  const reviews = await getPublishedReviews(tour.id);
   const rating = aggregateRating(reviews);
+  const ratingDistribution = starDistribution(reviews);
 
   return (
     <div className="pb-20 md:pb-0">
@@ -182,19 +189,10 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
       <div className="container-page py-8 md:py-12 grid md:grid-cols-3 gap-8 md:gap-12">
         {/* Left — editorial */}
         <div className="md:col-span-2 space-y-10">
-          {/* Quick facts */}
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              { label: t("duration"), value: tour.duration },
-              { label: t("group"), value: tour.groupSize },
-              { label: t("level"), value: tour.difficulty },
-            ].map((f) => (
-              <div key={f.label} className="rounded-2xl bg-stone-50 border border-stone-200 p-4 text-center">
-                <p className="text-[11px] uppercase tracking-[0.08em] text-stone-500">{f.label}</p>
-                <p className="font-display font-semibold text-stone-900 mt-1 text-sm">{f.value}</p>
-              </div>
-            ))}
-          </div>
+          <TourHighlights
+            tour={tour}
+            labels={{ duration: t("duration"), group: t("group"), level: t("level"), location: t("meetingPoint") }}
+          />
 
           <div>
             <h2 className="font-display text-2xl font-semibold">{t("aboutThis")}</h2>
@@ -302,6 +300,26 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
             <h3 className="font-display text-xl font-semibold mb-3">
               {t("whatGuestsSay")}{rating ? ` — ${rating.average}/5 · ${rating.count}` : ""}
             </h3>
+            {rating && (
+              <div className="mb-4 flex flex-wrap items-center gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-soft">
+                <div className="text-center">
+                  <p className="font-display text-3xl font-semibold text-stone-900">{rating.average.toFixed(1)}</p>
+                  <p className="text-saffron-500">{"★".repeat(Math.round(rating.average))}</p>
+                  <p className="text-xs text-stone-500">{rating.count} reviews</p>
+                </div>
+                <div className="min-w-36 flex-1 space-y-1">
+                  {ratingDistribution.map((d) => (
+                    <div key={d.star} className="flex items-center gap-2 text-xs text-stone-600">
+                      <span className="w-8">{d.star}★</span>
+                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
+                        <span className="block h-full rounded-full bg-saffron-400" style={{ width: `${rating.count ? (d.count / rating.count) * 100 : 0}%` }} />
+                      </span>
+                      <span className="w-6 text-right">{d.count}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
             {reviews.length === 0 ? (
               <p className="text-sm text-stone-500 rounded-2xl bg-stone-50 border border-dashed border-stone-300 p-5">
                 {t("noReviewsYet")}
@@ -314,6 +332,11 @@ export default async function TourDetailPage({ params }: { params: Promise<{ slu
                     <blockquote className="mt-2 text-sm text-stone-700 leading-relaxed">“{r.review}”</blockquote>
                     {r.is_verified && (
                       <p className="mt-2"><span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-lagoon-100 text-lagoon-800">✓ {tServer("reviewVerified", lang)}</span></p>
+                    )}
+                    {r.photo_url && (
+                      <a href={r.photo_url} target="_blank" rel="noopener noreferrer" className="mt-3 block overflow-hidden rounded-xl border border-stone-200">
+                        <Image src={r.photo_url} alt={`Photo from ${maskName(r.customer_name)}`} width={400} height={300} unoptimized className="h-32 w-full object-cover" />
+                      </a>
                     )}
                     {r.admin_response && (
                       <div className="mt-3 rounded-xl bg-stone-50 border border-stone-200 p-3">

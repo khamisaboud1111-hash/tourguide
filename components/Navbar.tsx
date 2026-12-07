@@ -70,13 +70,9 @@ export default function Navbar() {
     };
   }, [open]);
 
-  const headerBg = isHome && !scrolled && !open
-    ? "bg-transparent border-transparent"
-    : "bg-stone-50/95 backdrop-blur-xl border-stone-200 shadow-soft";
+  const headerBg = "bg-stone-50/95 backdrop-blur-xl border-stone-200 shadow-soft";
 
-  const linkColor = isHome && !scrolled && !open
-    ? "text-stone-100/90 hover:text-white"
-    : "text-stone-700 hover:text-clove-600";
+  const linkColor = "text-stone-700 hover:text-clove-600";
 
   return (
     <>
@@ -91,8 +87,8 @@ export default function Navbar() {
         className={`sticky top-0 z-40 border-b transition-all duration-300 ease-ui ${headerBg}`}
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
-        <div className={`container-page flex items-center justify-between transition-all duration-300 ${scrolled ? "h-[64px] py-2" : "h-[72px] py-3"}`}>
-          <Logo variant={isHome && !scrolled && !open ? "light" : "dark"} size="md" />
+        <div className={`container-page flex items-center justify-between transition-all duration-300 ${scrolled ? "h-[72px] py-2" : "h-[80px] py-3"}`}>
+          <Logo variant="dark" size="md" />
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-8 font-body text-[0.9375rem]">
@@ -110,7 +106,7 @@ export default function Navbar() {
 
           <div className="hidden md:flex items-center gap-3">
             <ThemeToggle />
-            <LanguageSwitcher variant={isHome && !scrolled ? "light" : "dark"} />
+            <LanguageSwitcher variant="dark" />
             <Link
               href="/book"
               className="inline-flex items-center gap-2 rounded-full bg-clove-600 text-white px-6 py-2.5 text-sm font-semibold tracking-wide shadow-floating hover:bg-clove-700 hover:shadow-card-hover hover:-translate-y-px active:translate-y-0 transition-all duration-200"
@@ -120,9 +116,9 @@ export default function Navbar() {
           </div>
 
           <div className="md:hidden flex items-center gap-2">
-            <LanguageSwitcher variant={isHome && !scrolled && !open ? "light" : "dark"} />
+            <LanguageSwitcher variant="dark" />
             <button
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${isHome && !scrolled && !open ? "border-stone-50/25 text-stone-50 hover:bg-stone-50/10" : "border-stone-200 text-stone-800 hover:bg-stone-100"}`}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition-colors hover:bg-stone-100"
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}

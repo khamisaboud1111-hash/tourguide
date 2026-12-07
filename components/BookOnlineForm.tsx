@@ -22,13 +22,13 @@ const stepMotion = {
   transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] as const },
 };
 
-export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
+export default function BookOnlineForm({ tours, initialTourSlug }: { tours: TourOption[]; initialTourSlug?: string }) {
   const { t } = useLang();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [isPending, startTransition] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; error?: string; bookingId?: string } | null>(null);
 
-  const [tourId, setTourId] = useState(tours[0]?.id ?? "");
+  const [tourId, setTourId] = useState(tours.find((t) => t.slug === initialTourSlug)?.id ?? tours[0]?.id ?? "");
   const [requestedDate, setRequestedDate] = useState("");
   const [partySize, setPartySize] = useState("2");
   const [pickupLocation, setPickupLocation] = useState("");
@@ -62,7 +62,15 @@ export default function BookOnlineForm({ tours }: { tours: TourOption[] }) {
       const res = await createBooking(formData);
       setResult(res.ok ? { ok: true, bookingId: res.bookingId } : { ok: false, error: res.error });
       if (res.ok) {
-        window.dispatchEvent(new CustomEvent("booking-success", { detail: { reference: res.reference } }));
+        window.dispatchEvent(new CustomEvent("booking-success", {
+          detail: {
+            reference: res.reference,
+            tourTitle: selected?.title ?? "",
+            requestedDate,
+            partySize: travelers,
+            pickupLocation,
+          },
+        }));
         track("booking_completed", { tour: selected?.title ?? "" });
       }
     });

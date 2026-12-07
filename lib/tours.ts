@@ -19,7 +19,14 @@ export type Tour = {
   whatToBring?: string[];
   cancellationPolicy?: string;
   isFeatured?: boolean;
+  rating?: number;
+  reviewCount?: number;
 };
+
+export const TOUR_LIST_COLUMNS =
+  "id, slug, title, category, duration, group_size, difficulty, price_usd, summary, description, includes, excludes, meeting_point, lat, lng, photo_seed, is_published, created_at";
+
+export const TOUR_DETAIL_COLUMNS = TOUR_LIST_COLUMNS;
 
 // Supabase rows come back snake_case — this is the one place that
 // translates a database row into the shape every component expects.

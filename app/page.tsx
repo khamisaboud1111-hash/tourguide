@@ -1,16 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Users, Compass, MessageCircle, Star, MapPin, Clock, Waves } from "lucide-react";
+import { ArrowRight, ShieldCheck, Users, Compass, MessageCircle, Star, MapPin, Clock, Phone, Search } from "lucide-react";
 import TourCard from "@/components/TourCard";
 import TestimonialCard, { type Testimonial } from "@/components/TestimonialCard";
 import DoorMotifDivider from "@/components/DoorMotifDivider";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { business, waLink } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
-import { rowToTour } from "@/lib/tours";
+import { rowToTour, TOUR_LIST_COLUMNS } from "@/lib/tours";
+import { attachTourRatings } from "@/lib/tour-ratings";
 import { placeholderPhoto } from "@/lib/placeholder";
 import HillsBackdrop from "@/components/HillsBackdrop";
-import HomePillNav from "@/components/HomePillNav";
+import FeaturedTourCard from "@/components/FeaturedTourCard";
 import HeroCarousel from "@/components/HeroCarousel";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Primitives";
 import { HeroIntro, HeroItem } from "@/components/motion/HeroIntro";
@@ -45,10 +46,10 @@ export default async function HomePage() {
   const supabase = await createClient();
   // Parallel fetches — sequential awaits stacked transatlantic latency on every visit.
   const [{ data }, { data: hpSettings }] = await Promise.all([
-    supabase.from("tours").select("*").eq("is_published", true).order("created_at", { ascending: false }),
+    supabase.from("tours").select(TOUR_LIST_COLUMNS).eq("is_published", true).order("created_at", { ascending: false }),
     supabase.from("website_settings").select("key, value").eq("section", "homepage"),
   ]);
-  const tours = (data ?? []).map(rowToTour);
+  const tours = await attachTourRatings((data ?? []).map(rowToTour));
   const [featured] = tours;
   const signature = tours.slice(0, 6);
 
@@ -83,98 +84,91 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Hero — safari blue carousel, responsive: clean on desktop wide, not too wide/dirty on phone */}
-      <section className="relative h-[70vh] md:h-[92vh] min-h-[500px] md:min-h-[580px] w-full overflow-hidden -mt-[72px] pt-[72px]">
-        {/* React Bits PillNav — floating section-jump bar */}
-        <div className="absolute top-[88px] right-4 md:right-6 z-20 hidden md:block">
-          <HomePillNav />
-        </div>
+      {/* Hero — existing Zanzibar photographs preserved */}
+      <section className="relative min-h-[560px] w-full overflow-hidden md:min-h-[720px]">
         <HeroCarousel overrideSeed={hp("hero_image_seed", "hero-dhow-sunset")} />
-        <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/88 via-indigo-900/30 to-indigo-900/10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-indigo-900/20 via-transparent to-transparent hidden md:block" />
-        <div className="relative h-full container-page flex flex-col justify-end pb-10 md:pb-14">
+        <div className="absolute inset-0 bg-gradient-to-b from-stone-950/40 via-stone-950/25 to-lagoon-950/80" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-5 pb-14 text-center text-stone-50">
           <HeroIntro>
             <HeroItem>
-              <p className="font-body text-saffron-300 tracking-[0.2em] text-[11px] md:text-xs uppercase mb-3 md:mb-4">{t("heroKicker")}</p>
+              <p className="flex items-center gap-3 text-[10px] font-medium uppercase tracking-[0.22em] text-stone-100 sm:text-xs">
+                <span className="h-px w-8 bg-white/60" /> {t("heroKicker")} <span className="h-px w-8 bg-white/60" />
+              </p>
             </HeroItem>
             <HeroItem>
-              <h1 className="font-display italic font-medium text-[2.6rem] leading-[0.95] md:text-6xl lg:text-[4.75rem] text-stone-50 max-w-3xl text-balance">
-                {hp("hero_title", `${t("heroTitle1")} ${t("heroTitle2")}`).split(" ").slice(0, 2).join(" ")}<br />
-                <span className="not-italic font-semibold">{hp("hero_title", `${t("heroTitle1")} ${t("heroTitle2")}`).split(" ").slice(2).join(" ") || t("heroTitle2")}</span>
+              <h1 className="mt-4 font-display text-[2.7rem] font-medium leading-[0.92] text-balance sm:text-6xl md:text-7xl">
+                <span className="block italic">{t("heroTitle1")}</span>
+                <span className="block italic text-saffron-200">{t("heroTitle2")}</span>
               </h1>
-              <p className="sr-only">{hp("hero_title", `${t("heroTitle1")} ${t("heroTitle2")}`)}</p>
+              <p className="sr-only">{t("heroTitle1")} {t("heroTitle2")}</p>
             </HeroItem>
             <HeroItem>
-              <p className="mt-4 md:mt-5 max-w-xl text-stone-200 text-[15px] md:text-lg leading-relaxed">{hp("hero_subtitle", t("heroDesc"))}</p>
+              <p className="mt-5 max-w-2xl text-sm leading-relaxed text-stone-100 sm:text-base">{hp("hero_subtitle", t("heroDesc"))}</p>
             </HeroItem>
             <HeroItem>
-              <div className="mt-7 flex flex-wrap gap-3 md:gap-4">
-                <Link href="/tours" className="inline-flex items-center gap-2 rounded-full bg-clove-600 hover:bg-clove-700 active:bg-clove-800 transition-colors text-stone-50 px-6 md:px-7 py-3.5 font-medium shadow-floating">
-                  {t("explore")} <ArrowRight size={18} />
+              <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+                <Link href="/tours" className="inline-flex items-center justify-center gap-2 rounded-full bg-clove-500 px-6 py-3.5 text-sm font-semibold text-white shadow-floating transition-colors hover:bg-clove-600">
+                  {t("explore")} <ArrowRight size={17} />
                 </Link>
-                <a href={waLink(`Hi ${business.guideName}, I'd like to ask about a tour.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-stone-50 text-stone-900 hover:bg-white transition-colors px-6 md:px-7 py-3.5 font-medium shadow-card">
-                  <MessageCircle size={18} /> {t("chatWhatsApp")}
+                <a href={waLink(`Hi ${business.guideName}, I'd like to ask about a tour.`)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/80 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                  <MessageCircle size={17} /> {t("chatWhatsApp")}
                 </a>
-              </div>
-            </HeroItem>
-            <HeroItem>
-              <div className="mt-8 md:mt-10 flex flex-wrap items-center gap-3 md:gap-4 text-xs md:text-sm">
-                <span className="inline-flex items-center gap-2 rounded-full bg-stone-50/10 backdrop-blur border border-stone-50/20 text-stone-100 px-3.5 py-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/15 text-white"><ShieldCheck size={14} /></span>
-                  {t("licensedLocal")}
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-stone-50/10 backdrop-blur border border-stone-50/20 text-stone-100 px-3.5 py-2">
-                  <Users size={14} className="text-saffron-300" /> {t("smallGroups")}
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-full bg-stone-50/10 backdrop-blur border border-stone-50/20 text-stone-100 px-3.5 py-2">
-                  <Star size={14} className="text-saffron-300 fill-saffron-300" /> {t("directContact")}
-                </span>
-              </div>
-            </HeroItem>
-            <HeroItem>
-              <div className="hidden md:flex mt-8 items-center gap-2 text-stone-300/70 text-xs tracking-wide">
-                <span className="h-8 w-px bg-stone-50/25" />
-                {lang === "en" ? "Scroll to discover" : t("explore")}
               </div>
             </HeroItem>
           </HeroIntro>
         </div>
       </section>
 
-      {/* Discovery bar */}
-      <section className="container-page -mt-6 md:-mt-8 relative z-10">
-        <div className="rounded-2xl bg-white border border-stone-200 shadow-card p-4 md:p-5 flex flex-col md:flex-row gap-3 md:gap-4 md:items-center md:justify-between">
-          <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-3">
-            <label className="flex items-center gap-3 rounded-xl bg-stone-50 border border-stone-200 px-4 py-3">
-              <MapPin size={16} className="text-clove-600 shrink-0" />
-              <span className="text-sm text-stone-700 flex-1">
-                <span className="block text-[11px] uppercase tracking-[0.08em] text-stone-500">{t("where")}</span>
-                Stone Town · Spice Farms · Jozani
-              </span>
-            </label>
-            <label className="flex items-center gap-3 rounded-xl bg-stone-50 border border-stone-200 px-4 py-3">
-              <Clock size={16} className="text-clove-600 shrink-0" />
-              <span className="text-sm text-stone-700 flex-1">
-                <span className="block text-[11px] uppercase tracking-[0.08em] text-stone-500">{t("when")}</span>
-                {lang === "en" ? "Any date — flexible" : t("flexibleDates")}
-              </span>
-            </label>
-            <label className="flex items-center gap-3 rounded-xl bg-stone-50 border border-stone-200 px-4 py-3">
-              <Waves size={16} className="text-clove-600 shrink-0" />
-              <span className="text-sm text-stone-700 flex-1">
-                <span className="block text-[11px] uppercase tracking-[0.08em] text-stone-500">{t("experience")}</span>
-                Culture · Ocean · Nature
-              </span>
-            </label>
+      <section className="border-b border-stone-200 bg-stone-50">
+        <div className="container-page grid grid-cols-3 gap-2 py-5 text-center sm:gap-4">
+          <div className="flex flex-col items-center gap-2 text-stone-800">
+            <ShieldCheck size={22} className="text-lagoon-700" />
+            <span className="text-[11px] font-semibold leading-tight sm:text-xs">{t("licensedLocal")}</span>
           </div>
-          <Link href="/tours" className="inline-flex items-center justify-center gap-2 rounded-full bg-lagoon-700 text-stone-50 px-6 py-3.5 text-sm font-medium hover:bg-lagoon-800 transition-colors shrink-0 shadow-soft w-full md:w-auto">
-            {t("explore")} <ArrowRight size={16} />
-          </Link>
+          <div className="flex flex-col items-center gap-2 border-x border-stone-200 text-stone-800">
+            <Users size={22} className="text-lagoon-700" />
+            <span className="text-[11px] font-semibold leading-tight sm:text-xs">{t("smallGroupsShort")}</span>
+          </div>
+          <div className="flex flex-col items-center gap-2 text-stone-800">
+            <Phone size={22} className="text-lagoon-700" />
+            <span className="text-[11px] font-semibold leading-tight sm:text-xs">{t("directContactSmall")}</span>
+          </div>
         </div>
-        <p className="mt-3 text-center text-xs text-stone-500">{t("everyWayDesc")}</p>
       </section>
 
-      <DoorMotifDivider tone="onLight" className="mt-6" />
+      <section className="container-page relative z-10 py-5">
+        <div className="flex items-stretch gap-2 rounded-[20px] border border-stone-200 bg-white p-3 shadow-card">
+          <div className="grid flex-1 grid-cols-3 divide-x divide-stone-200">
+            <div className="flex flex-col items-center justify-center gap-1 px-1 text-center">
+              <MapPin size={18} className="text-stone-800" />
+              <span className="text-xs font-semibold text-stone-900">{t("where")}</span>
+              <span className="text-[11px] text-stone-500">{t("chooseLocation")}</span>
+            </div>
+            <div className="flex flex-col items-center justify-center gap-1 px-1 text-center">
+              <Clock size={18} className="text-stone-800" />
+              <span className="text-xs font-semibold text-stone-900">{t("when")}</span>
+              <span className="text-[11px] text-stone-500">{t("selectDate")}</span>
+            </div>
+            <div className="flex flex-col items-center justify-center gap-1 px-1 text-center">
+              <Star size={18} className="text-stone-800" />
+              <span className="text-xs font-semibold text-stone-900">{t("experience")}</span>
+              <span className="text-[11px] text-stone-500">{t("anyType")}</span>
+            </div>
+          </div>
+          <Link href="/tours" aria-label={t("explore")} className="flex h-14 w-14 shrink-0 items-center justify-center self-center rounded-full bg-clove-500 text-white shadow-soft transition-colors hover:bg-clove-600">
+            <Search size={20} />
+          </Link>
+        </div>
+      </section>
+
+      <section className="container-page pb-6 pt-2 md:pb-10">
+        {featured && (
+          <FeaturedTourCard
+            tour={featured}
+            labels={{ from: t("from"), perPerson: t("perPerson"), contactForPrice: t("contactForPrice"), viewTour: t("viewTour") }}
+          />
+        )}
+      </section>
 
       {/* Why local — updated per 2025-09-02 request, now fully i18n */}
       <section id="why-local" className="container-page py-12 md:py-20">

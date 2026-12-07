@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { business } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
-import { rowToTour } from "@/lib/tours";
+import { rowToTour, TOUR_LIST_COLUMNS } from "@/lib/tours";
+import { attachTourRatings } from "@/lib/tour-ratings";
 import ToursExplorer from "@/components/ToursExplorer";
 import CategoryCards from "@/components/CategoryCards";
 import { getLang, tServer } from "@/lib/i18n/server";
@@ -20,10 +21,10 @@ export default async function ToursPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("tours")
-    .select("*")
+    .select(TOUR_LIST_COLUMNS)
     .eq("is_published", true)
     .order("created_at", { ascending: false });
-  const tours = (data ?? []).map(rowToTour);
+  const tours = await attachTourRatings((data ?? []).map(rowToTour));
   const counts: Record<string, number> = {};
   for (const tour of tours) counts[tour.category] = (counts[tour.category] ?? 0) + 1;
 
