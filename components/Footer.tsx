@@ -97,11 +97,11 @@ export default function Footer({ settings }: { settings?: SiteSettings }) {
               </span>
               <span>{phone}</span>
             </li>
-            <li className="flex items-center gap-2.5">
+            <li className="flex min-w-0 items-center gap-2.5">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-700 border border-indigo-600 shrink-0">
                 <Mail size={14} className="text-saffron-300" />
               </span>
-              <a href={`mailto:${email}`} className="hover:text-white transition-colors">{email}</a>
+              <a href={`mailto:${email}`} className="min-w-0 break-all hover:text-white transition-colors">{email}</a>
             </li>
             <li className="flex items-center gap-2.5">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-700 border border-indigo-600 shrink-0">

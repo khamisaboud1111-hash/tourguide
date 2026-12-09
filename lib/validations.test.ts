@@ -13,6 +13,7 @@ describe("bookingSchema", () => {
     tourTitleSnapshot: "Stone Town Walking Tour",
     customerName: "Jane Traveler",
     customerContact: "jane@example.com",
+    whatsapp: "+255674804477",
     requestedDate: futureDate(),
     partySize: 2,
   };
@@ -38,7 +39,7 @@ describe("bookingSchema", () => {
   });
 
   it("accepts phone contact", () => {
-    const r = bookingSchema.safeParse({ ...base, customerContact: "+255 674 804 477" });
+    const r = bookingSchema.safeParse({ ...base, customerContact: "", whatsapp: "+255 674 804 477" });
     expect(r.success).toBe(true);
   });
 

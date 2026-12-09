@@ -1,136 +1,190 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { Globe, ChevronDown, Check, Search, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronDown, Check, Search, X } from "lucide-react";
 import { useLang } from "@/lib/i18n/context";
 import { languages } from "@/lib/i18n/dictionary";
+
+const SORTED_LANGUAGES = [...languages].sort((a, b) => a.label.localeCompare(b.label));
 
 export default function LanguageSwitcher({ variant = "dark" }: { variant?: "light" | "dark" }) {
   const { lang, setLang } = useLang();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const ref = useRef<HTMLDivElement>(null);
+  const [highlight, setHighlight] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = languages.find((l) => l.code === lang) ?? languages[0];
   const isLight = variant === "light";
 
-  const sorted = [...languages].sort((a, b) => a.label.localeCompare(b.label));
   const filtered = query.trim()
-    ? sorted.filter((l) =>
-        [l.label, l.native, l.code, l.flag].join(" ").toLowerCase().includes(query.toLowerCase())
-      )
-    : sorted;
+    ? SORTED_LANGUAGES.filter((l) => [l.label, l.native, l.code, l.flag].join(" ").toLowerCase().includes(query.toLowerCase().trim()))
+    : SORTED_LANGUAGES;
 
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onEsc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("mousedown", onClick);
-    window.addEventListener("keydown", onEsc);
-    return () => {
-      window.removeEventListener("mousedown", onClick);
-      window.removeEventListener("keydown", onEsc);
-    };
+  const close = useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
   }, []);
 
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setTimeout(() => inputRef.current?.focus(), 0);
+    const onPointer = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && open) {
+        e.stopPropagation();
+        close();
+      }
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onEsc);
+    };
+  }, [open, close]);
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery("");
+    setHighlight(Math.max(0, SORTED_LANGUAGES.findIndex((l) => l.code === lang)));
+    const id = window.setTimeout(() => inputRef.current?.focus(), 0);
+    return () => window.clearTimeout(id);
+  }, [open, lang]);
+
+  const focusOption = (index: number) => {
+    if (!filtered.length) return;
+    const next = (index + filtered.length) % filtered.length;
+    setHighlight(next);
+    optionRefs.current[next]?.focus();
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const fromSearch = document.activeElement === inputRef.current;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      focusOption(fromSearch ? highlight : highlight + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      focusOption(fromSearch ? highlight : highlight - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      focusOption(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      focusOption(filtered.length - 1);
     }
-  }, [open]);
+  };
+
+  const choose = (code: (typeof languages)[number]["code"]) => {
+    setLang(code);
+    setOpen(false);
+  };
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={rootRef} className="relative" onKeyDown={onKeyDown}>
       <button
+        ref={triggerRef}
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label="Change language"
+        aria-label={`${current.native} — change language`}
         aria-expanded={open}
         aria-haspopup="menu"
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${isLight ? "border-white/20 bg-white/10 text-white hover:bg-white/15 backdrop-blur" : "border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50"}`}
+        className={`group inline-flex h-9 items-center gap-1.5 rounded-full border pl-2.5 pr-2 text-[11px] font-semibold uppercase tracking-[0.08em] transition-all duration-ui focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400 ${
+          isLight
+            ? "border-stone-300/80 bg-stone-50/80 text-stone-700 hover:border-clove-400 hover:text-clove-700"
+            : "border-saffron-400/30 bg-lagoon-950/90 text-stone-50 shadow-soft backdrop-blur hover:border-saffron-400/70"
+        }`}
       >
-        <Globe size={14} className={isLight ? "text-white" : "text-clove-600"} />
-        <img
-          src={`https://flagcdn.com/w20/${current.country}.png`}
-          srcSet={`https://flagcdn.com/w40/${current.country}.png 2x`}
-          width={20}
-          height={15}
-          alt={current.flag}
-          className="h-3.5 w-5 rounded-sm object-cover shadow-sm shrink-0"
-          loading="lazy"
-        />
-        <span className="truncate">{current.native}</span>
-        <ChevronDown size={12} className={`transition-transform ${open ? "rotate-180" : ""} ${isLight ? "text-white/70" : "text-stone-400"}`} />
+        <span className="text-base leading-none" aria-hidden="true">{current.flag}</span>
+        <span>{current.code}</span>
+        <ChevronDown size={12} className={`transition-transform duration-ui ${open ? "rotate-180 text-saffron-400" : isLight ? "text-stone-400" : "text-stone-300/70"} group-hover:text-saffron-400`} />
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-[280px] md:w-[320px] rounded-2xl bg-white border border-stone-200 shadow-floating overflow-hidden z-50 animate-scale-in max-h-[70vh] flex flex-col"
+          aria-label="Choose a language"
+          className="absolute right-0 top-[calc(100%+0.5rem)] z-[60] flex max-h-[min(70vh,26rem)] w-[min(86vw,21rem)] flex-col overflow-hidden rounded-2xl border border-saffron-400/25 bg-lagoon-950/97 text-stone-50 shadow-floating backdrop-blur-xl animate-scale-in"
         >
-          <div className="px-4 py-3 border-b border-stone-100 bg-stone-50/70">
-            <p className="text-xs font-semibold tracking-[0.08em] uppercase text-stone-500">Choose language</p>
-            <p className="text-xs text-stone-400">A â†’ Z with flag — searchable</p>
+          <div className="flex items-start justify-between gap-3 border-b border-white/10 px-4 py-3">
+            <div>
+              <p className="font-display text-lg leading-none text-stone-50">Choose your language</p>
+              <p className="mt-1 text-[11px] text-stone-300/70">Explore SITMEIR in your own words</p>
+            </div>
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close language menu"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 text-stone-300 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <X size={14} />
+            </button>
           </div>
-          <div className="px-3 py-2 border-b border-stone-100 bg-white">
-            <label className="relative block">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search languagesâ€¦"
-                className="w-full rounded-xl border border-stone-200 bg-stone-50 pl-9 pr-8 py-2 text-sm outline-none focus:border-clove-300 focus:ring-2 focus:ring-clove-100"
-                aria-label="Search languages"
-              />
-              {query && (
-                <button
-                  onClick={() => setQuery("")}
-                  aria-label="Clear search"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-1"
-                >
-                  <X size={14} />
-                </button>
-              )}
-            </label>
-          </div>
-          <div className="grid grid-cols-2 gap-0 overflow-y-auto no-scrollbar">
-            {filtered.map((l) => {
+
+          <label className="relative block border-b border-white/10 px-3 py-2.5">
+            <Search size={14} className="absolute left-6 top-1/2 -translate-y-1/2 text-stone-400" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setHighlight(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && filtered.length) {
+                  e.preventDefault();
+                  choose(filtered[highlight].code);
+                }
+              }}
+              placeholder="Search languages..."
+              aria-label="Search languages"
+              className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-8 text-sm text-stone-50 placeholder:text-stone-400 outline-none transition-colors focus:border-saffron-400/60 focus:bg-white/10"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  inputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+                className="absolute right-6 top-1/2 -translate-y-1/2 rounded-full p-1 text-stone-400 hover:text-white"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </label>
+
+          <div role="group" aria-label="Available languages" className="overflow-y-auto overscroll-contain p-1.5 no-scrollbar">
+            {filtered.map((l, i) => {
               const active = l.code === lang;
               return (
                 <button
                   key={l.code}
-                  role="menuitem"
-                  onClick={() => {
-                    setLang(l.code);
-                    setOpen(false);
+                  ref={(el) => {
+                    optionRefs.current[i] = el;
                   }}
-                  className={`flex items-center gap-2.5 px-4 py-3 text-left hover:bg-stone-50 transition-colors border-b border-stone-100 ${active ? "bg-clove-50" : ""}`}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  onClick={() => choose(l.code)}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-saffron-400 ${active ? "bg-saffron-400/15" : "hover:bg-white/5"}`}
                 >
-                  <img
-                    src={`https://flagcdn.com/w20/${l.country}.png`}
-                    srcSet={`https://flagcdn.com/w40/${l.country}.png 2x`}
-                    width={20}
-                    height={15}
-                    alt={l.flag}
-                    className="h-4 w-6 rounded-sm object-cover shadow-sm shrink-0"
-                    loading="lazy"
-                  />
-                  <span className="flex-1 min-w-0">
-                    <span className={`block text-sm font-medium leading-none ${active ? "text-clove-700" : "text-stone-900"}`}>{l.native}</span>
-                    <span className="block text-xs text-stone-500 leading-none mt-1">{l.label}</span>
+                  <span className="w-7 shrink-0 text-center text-xl leading-none" aria-hidden="true">{l.flag}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block truncate text-sm font-medium ${active ? "text-saffron-200" : "text-stone-50"}`}>{l.native}</span>
+                    <span className="block truncate text-[11px] text-stone-400">{l.label}</span>
                   </span>
-                  {active && <Check size={14} className="text-clove-600 shrink-0" />}
+                  {active && <Check size={15} className="shrink-0 text-saffron-300" />}
                 </button>
               );
             })}
-          </div>
-          {filtered.length === 0 && (
-            <p className="px-4 py-6 text-center text-sm text-stone-500">No languages match “{query}”.</p>
-          )}
-          <div className="px-3 py-2 bg-stone-50 border-t border-stone-100 text-[11px] text-stone-500 text-center">
-            {filtered.length} languages · A â†’ Z with flag
+            {filtered.length === 0 && (
+              <p className="px-4 py-8 text-center text-sm text-stone-400">No languages match “{query}”.</p>
+            )}
           </div>
         </div>
       )}

@@ -58,7 +58,7 @@ export default function AdminHeader({ onMenuClick }: { onMenuClick: () => void }
     .replace(/\b\w/g, (c) => c.toUpperCase()) || "Dashboard";
 
   return (
-    <header className="sticky top-0 z-30 bg-white border-b border-stone-200">
+    <header className="sticky top-0 z-[55] bg-stone-50/95 border-b border-stone-200 backdrop-blur">
       <div className="container-page flex items-center justify-between h-16">
         {/* Mobile menu button — opens the left sidebar drawer */}
         <button

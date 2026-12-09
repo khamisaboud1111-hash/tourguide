@@ -119,11 +119,11 @@ export default function BookingForm({ tourId, tourTitle, priceUsd }: Props) {
       {/* Step indicator */}
       <div className="flex items-center gap-2">
         {[1, 2, 3].map((s) => (
-          <div key={s} className="flex items-center gap-2 flex-1">
-            <span className={`h-7 w-7 rounded-full inline-flex items-center justify-center text-xs font-medium border transition-colors ${step >= s ? "bg-clove-600 text-white border-clove-600" : "bg-stone-100 text-stone-500 border-stone-200"}`}>
+          <div key={s} className="flex min-w-0 items-center gap-2 flex-1">
+            <span className={`h-7 w-7 shrink-0 rounded-full inline-flex items-center justify-center text-xs font-medium border transition-colors ${step >= s ? "bg-clove-600 text-white border-clove-600" : "bg-stone-100 text-stone-500 border-stone-200"}`}>
               {s}
             </span>
-            <span className={`hidden sm:block text-xs ${step === s ? "text-clove-700 font-medium" : "text-stone-500"}`}>
+            <span className={`hidden lg:block text-xs ${step === s ? "text-clove-700 font-medium" : "text-stone-500"}`}>
               {s === 1 ? t("dateField") : s === 2 ? t("details") : t("reviewStepAria")}
             </span>
             {s !== 3 && <span className={`flex-1 h-px ${step > s ? "bg-clove-300" : "bg-stone-200"}`} />}

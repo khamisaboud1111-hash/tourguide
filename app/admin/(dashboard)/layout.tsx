@@ -109,9 +109,9 @@ export default function AdminDashboardLayout({ children }: { children: React.Rea
         className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl transition-transform duration-300 ease-out lg:hidden ${drawerOpen ? "translate-x-0" : "-translate-x-full"}`}
         aria-hidden={!drawerOpen}
       >
-        <div className="flex items-center justify-between h-16 px-4 border-b border-stone-200 shrink-0">
-          <span className="font-display font-semibold text-indigo-800 truncate">{business.name}</span>
-          <button onClick={closeDrawer} className="p-2 rounded-lg text-stone-400 hover:text-stone-600 hover:bg-stone-100" aria-label="Close menu">
+        <div className="flex items-center justify-between h-16 px-4 border-b border-white/10 bg-indigo-800 text-stone-100 shrink-0">
+          <span className="font-display font-semibold truncate">{business.name}</span>
+          <button onClick={closeDrawer} className="p-2 rounded-lg text-stone-200 hover:text-white hover:bg-white/10" aria-label="Close menu">
             <X size={20} />
           </button>
         </div>

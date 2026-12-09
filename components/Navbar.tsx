@@ -91,34 +91,34 @@ export default function Navbar() {
           <Logo variant="dark" size="md" />
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-8 font-body text-[0.9375rem]">
+          <nav className="hidden lg:flex items-center gap-4 font-body text-[0.875rem] xl:gap-8 xl:text-[0.9375rem]">
             {links.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
                 aria-current={pathname === l.href ? "page" : undefined}
-                className={`${linkColor} transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full ${pathname === l.href ? "after:w-full" : ""}`}
+                className={`${linkColor} relative whitespace-nowrap py-1 transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full ${pathname === l.href ? "after:w-full" : ""}`}
               >
                 {l.label}
               </Link>
             ))}
           </nav>
 
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-2 xl:gap-3">
             <ThemeToggle />
             <LanguageSwitcher variant="dark" />
             <Link
               href="/book"
-              className="inline-flex items-center gap-2 rounded-full bg-clove-600 text-white px-6 py-2.5 text-sm font-semibold tracking-wide shadow-floating hover:bg-clove-700 hover:shadow-card-hover hover:-translate-y-px active:translate-y-0 transition-all duration-200"
+              className="inline-flex whitespace-nowrap items-center gap-2 rounded-full bg-clove-600 text-white px-4 py-2.5 text-xs font-semibold tracking-wide shadow-floating hover:bg-clove-700 hover:shadow-card-hover hover:-translate-y-px active:translate-y-0 transition-all duration-200 xl:px-6 xl:text-sm"
             >
               Book Your Experience <ArrowRight size={16} />
             </Link>
           </div>
 
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-2">
             <LanguageSwitcher variant="dark" />
             <button
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone-300 text-stone-800 transition-colors hover:bg-stone-100"
+              className="relative z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-lagoon-950/20 bg-lagoon-950/90 text-stone-50 shadow-soft transition-colors hover:bg-lagoon-900"
               onClick={() => setOpen((v) => !v)}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -135,17 +135,17 @@ export default function Navbar() {
       {/* Mobile full-screen menu */}
       {open && (
         <>
-          <div className="fixed inset-0 z-40 bg-black/30 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div className="fixed inset-0 z-40 bg-black/30 lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
           <div
             id="mobile-menu"
             ref={menuRef}
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
-            className="fixed inset-y-0 right-0 z-50 w-[82%] max-w-sm flex flex-col bg-stone-50 shadow-floating md:hidden animate-slide-in-right"
+            className="fixed inset-y-0 right-0 z-50 w-[82%] max-w-sm flex flex-col bg-stone-50 shadow-floating lg:hidden animate-slide-in-right"
             style={{ animation: "slideInRight 0.25s ease-out" }}
           >
-          <div className="container-page flex h-[72px] items-center justify-between border-b border-stone-200" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+          <div className="container-page flex h-[72px] items-center justify-between border-b border-transparent bg-transparent" style={{ paddingTop: "env(safe-area-inset-top)" }}>
             <span onClick={() => setOpen(false)} className="inline-flex">
               <Logo variant="dark" size="sm" href="/" />
             </span>
@@ -153,7 +153,7 @@ export default function Navbar() {
               ref={closeBtnRef}
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone-200 text-stone-800 hover:bg-stone-100"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-lagoon-950/15 bg-lagoon-950 text-stone-50 shadow-soft transition-colors hover:bg-lagoon-900"
             >
               <X size={20} />
             </button>

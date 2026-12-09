@@ -135,14 +135,14 @@ export default function AdminSidebar({ isOpen, onClose }: { isOpen: boolean; onC
       >
         <div className="flex flex-col h-full">
           {/* Header */}
-          <div className="flex items-center justify-between h-16 px-4 border-b border-stone-200">
+          <div className="flex items-center justify-between h-16 px-4 border-b border-white/10 bg-indigo-800 text-stone-100">
             <Link href="/admin" className="flex items-center gap-2">
-              <span className="font-display font-semibold text-clove-700">{business.name}</span>
-              <span className="text-xs text-stone-400 uppercase tracking-wide">Admin</span>
+              <span className="font-display font-semibold">{business.name}</span>
+              <span className="text-xs text-stone-300 uppercase tracking-wide">Admin</span>
             </Link>
             <button
               onClick={onClose}
-              className="lg:hidden p-2 rounded-lg text-stone-400 hover:text-stone-600 hover:bg-stone-100"
+              className="lg:hidden p-2 rounded-lg text-stone-200 hover:text-white hover:bg-white/10"
               aria-label="Close sidebar"
             >
               <X size={20} />

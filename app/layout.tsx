@@ -14,6 +14,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import BookingSuccessOverlayHost from "@/components/BookingSuccessOverlayHost";
+import PWARegister from "@/components/PWARegister";
 import PublicOnly from "@/components/PublicOnly";
 import { LocalBusinessJsonLd } from "@/components/StructuredData";
 import { LanguageProvider } from "@/lib/i18n/context";
@@ -30,6 +31,19 @@ export const metadata: Metadata = {
     description: business.guideBioShort,
     type: "website",
     locale: "en_TZ",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/icons/icon-192.png",
+    apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "SITMEIR",
+    statusBarStyle: "black-translucent",
   },
   robots: { index: true, follow: true },
 };
@@ -52,6 +66,7 @@ export default async function RootLayout({
             <WhatsAppButton whatsappNumber={settings.whatsappNumber} />
           </PublicOnly>
           <BookingSuccessOverlayHost />
+          <PWARegister />
           <LocalBusinessJsonLd settings={settings} />
         </LanguageProvider>
       </body>

@@ -127,9 +127,9 @@ export default function BookOnlineForm({ tours, initialTourSlug }: { tours: Tour
           { n: 2, label: t("yourDetails") },
           { n: 3, label: t("reviewStepAria") },
         ].map((s) => (
-          <div key={s.n} className="flex items-center gap-2 flex-1">
+          <div key={s.n} className="flex min-w-0 items-center gap-2 flex-1">
             <span className={`h-8 w-8 rounded-full inline-flex items-center justify-center text-xs font-semibold border shrink-0 ${step >= s.n ? "bg-clove-600 text-white border-clove-600" : "bg-stone-100 text-stone-500 border-stone-200"}`}>{s.n}</span>
-            <span className={`hidden sm:block text-xs ${step === s.n ? "text-clove-700 font-semibold" : "text-stone-500"}`}>{s.label}</span>
+            <span className={`hidden lg:block text-xs ${step === s.n ? "text-clove-700 font-semibold" : "text-stone-500"}`}>{s.label}</span>
             {s.n !== 3 && <span className={`flex-1 h-px ${step > s.n ? "bg-clove-300" : "bg-stone-200"}`} />}
           </div>
         ))}
