@@ -839,6 +839,9 @@ export const dictionary: Record<Lang, Dict> = {
     journalClosingText: "Turn your inspiration into an unforgettable island experience with a local guide.",
     journalKickerStories: "The SITMEIR journal",
     journalPublished: "Published",
+    viewPhotos: "View photos",
+    bookThisTour: "Book this tour",
+    galleryPinsHint: "Gold pins = gallery photos + booking",
   },
   sw: {
     experiences: "Matukio",
@@ -1656,6 +1659,9 @@ export const dictionary: Record<Lang, Dict> = {
     journalClosingText: "Geuza shauku yako kuwa uzoefu usiosahaulika wa kisiwa pamoja na mwongozo wa kienyeji.",
     journalKickerStories: "Jarida la SITMEIR",
     journalPublished: "Iliyochapishwa",
+    viewPhotos: "Tazama picha",
+    bookThisTour: "Weka nafasi ya safari hii",
+    galleryPinsHint: "Pini za dhahabu = picha za galeria + kuweka nafasi",
   },
   fr: {
     experiences: "Expériences",

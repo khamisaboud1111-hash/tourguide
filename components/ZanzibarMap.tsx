@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { placeholderPhoto } from "@/lib/placeholder";
+import MapPhotoViewer, { type MapPhoto } from "@/components/MapPhotoViewer";
 import { useLang } from "@/lib/i18n/context";
 
 const ICON = L.icon({
@@ -17,6 +19,14 @@ const ICON = L.icon({
   shadowSize: [41, 41],
 });
 
+const GALLERY_ICON = L.divIcon({
+  className: "sitmeir-gallery-pin",
+  html: '<span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background:#C5A45C;color:#0E2E29;border:2px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,.28);font-size:14px;line-height:1">★</span>',
+  iconSize: [30, 30],
+  iconAnchor: [15, 15],
+  popupAnchor: [0, -14],
+});
+
 type Attraction = {
   name: string;
   coords: [number, number];
@@ -24,6 +34,8 @@ type Attraction = {
   desc: string;
   image: string;
   fallbackSeed: string;
+  gallerySeeds?: string[];
+  tourSlug?: string;
 };
 
 const WM = "https://upload.wikimedia.org/wikipedia/commons/thumb";
@@ -190,6 +202,98 @@ const ATTRACTIONS: Attraction[] = [
     image: `${WM}/e/e2/PAJE%2C_Zanzibar.jpg/500px-PAJE%2C_Zanzibar.jpg`,
     fallbackSeed: "zanzibar_ai_10",
   },
+
+  // ── Added from the SITMEIR gallery: tap these gold pins for full photos + booking ──
+  {
+    name: "Nungwi Sunset Point",
+    coords: [-5.7258, 39.2997],
+    category: "Sunset",
+    desc: "The north-coast horizon our guests photograph most — golden hour over the dhows and a calm swim before dinner.",
+    image: placeholderPhoto("gallery-sunset", 480, 270),
+    fallbackSeed: "gallery-sunset",
+    gallerySeeds: ["gallery-sunset", "sitmeir_real_01", "dhow_cruise_02"],
+    tourSlug: "sunset-dhow-cruise",
+  },
+  {
+    name: "Dhow Sunset Sail — Stone Town Harbour",
+    coords: [-6.1607, 39.192],
+    category: "Sunset",
+    desc: "Traditional wooden dhows leaving the old harbour for the evening light — the gallery's sunset collection.",
+    image: placeholderPhoto("dhow_cruise_01", 480, 270),
+    fallbackSeed: "dhow_cruise_01",
+    gallerySeeds: ["dhow_cruise_01", "dhow_cruise_04", "dhow_cruise_15"],
+    tourSlug: "sunset-dhow-cruise",
+  },
+  {
+    name: "Stone Town Carved Doors",
+    coords: [-6.1632, 39.1901],
+    category: "Culture",
+    desc: "The bronze-studded doors and coral-stone alleys photographed throughout our Stone Town walks.",
+    image: placeholderPhoto("stonetown_real_01", 480, 270),
+    fallbackSeed: "stonetown_real_01",
+    gallerySeeds: ["stonetown_real_01", "zanzibar_ai_02", "gallery-stonetown-door"],
+    tourSlug: "stone-town-walking-tour",
+  },
+  {
+    name: "Spice Tasting at Kizimbani",
+    coords: [-6.1273, 39.2544],
+    category: "Food",
+    desc: "Clove, vanilla, cinnamon and fresh fruit straight from the farm — the spice-gallery collection.",
+    image: placeholderPhoto("zanzibar_spice_01", 480, 270),
+    fallbackSeed: "zanzibar_spice_01",
+    gallerySeeds: ["zanzibar_spice_01", "zanzibar_spice_07", "zanzibar_ai_04"],
+    tourSlug: "spice-farm-tour",
+  },
+  {
+    name: "Jozani Red Colobus Trail",
+    coords: [-6.2664, 39.3903],
+    category: "Nature",
+    desc: "Close-up encounters with Zanzibar's endemic red colobus monkeys along the forest boardwalk.",
+    image: placeholderPhoto("zanzibar_jozani_02", 480, 270),
+    fallbackSeed: "zanzibar_jozani_02",
+    gallerySeeds: ["zanzibar_jozani_02", "zanzibar_jozani_05", "zanzibar_jozani_06"],
+    tourSlug: "jozani-forest-tour",
+  },
+  {
+    name: "Prison Island Tortoise Sanctuary",
+    coords: [-6.1206, 39.1698],
+    category: "Nature",
+    desc: "Aldabra giant tortoises roaming the island grounds — the gentlest stop on the short boat ride from town.",
+    image: placeholderPhoto("prison_island_03", 480, 270),
+    fallbackSeed: "prison_island_03",
+    gallerySeeds: ["prison_island_03", "prison_island_06", "prison_island_16"],
+    tourSlug: "prison-island-tour",
+  },
+  {
+    name: "Menai Bay Sandbank",
+    coords: [-6.28, 39.36],
+    category: "Ocean",
+    desc: "The low-tide sandbank and reef where Safari Blue stops for swimming, snorkelling and a beach lunch.",
+    image: placeholderPhoto("safari_blue_02", 480, 270),
+    fallbackSeed: "safari_blue_02",
+    gallerySeeds: ["safari_blue_02", "safari_blue_06", "safari_blue_08"],
+    tourSlug: "safari-blue",
+  },
+  {
+    name: "Mnemba Dolphin Safari",
+    coords: [-5.815, 39.3853],
+    category: "Ocean",
+    desc: "Dolphins and crystal water at the atoll — the images from our dolphin tour, including the SITMEIR cover photo.",
+    image: placeholderPhoto("dolphin_main", 480, 270),
+    fallbackSeed: "dolphin_main",
+    gallerySeeds: ["dolphin_main", "dolphin_01", "dolphin_05"],
+    tourSlug: "mnemba-dolphin-tour",
+  },
+  {
+    name: "Kizimkazi Dolphin Watch",
+    coords: [-6.4528, 39.3492],
+    category: "Ocean",
+    desc: "Early-morning dolphin boats off the southern village — another of our most photographed encounters.",
+    image: placeholderPhoto("dolphin_05", 480, 270),
+    fallbackSeed: "dolphin_05",
+    gallerySeeds: ["dolphin_05", "dolphin_06", "dolphin_main"],
+    tourSlug: "mnemba-dolphin-tour",
+  },
 ];
 
 /** Re-enable scroll-zoom only after the user clicks/taps the map. */
@@ -218,15 +322,35 @@ function UngujaFit() {
   return null;
 }
 
-function AttractionPopup({ a }: { a: Attraction }) {
+function AttractionPopup({
+  a,
+  onOpenPhoto,
+}: {
+  a: Attraction;
+  onOpenPhoto: (photos: MapPhoto[], title: string, index: number) => void;
+}) {
+  const { t } = useLang();
+  const photos = useMemo<MapPhoto[]>(
+    () =>
+      a.gallerySeeds
+        ? a.gallerySeeds.map((seed) => ({ src: placeholderPhoto(seed, 1600, 1000), alt: `${a.name} — ${seed}` }))
+        : [{ src: a.image, alt: a.name }],
+    [a]
+  );
+
   return (
-    <div className="w-[230px]">
-      <div className="relative h-28 w-full rounded-lg overflow-hidden mb-2 bg-stone-100">
+    <div className={a.gallerySeeds ? "w-[270px]" : "w-[230px]"} onClick={(e) => e.stopPropagation()}>
+      <button
+        type="button"
+        onClick={() => onOpenPhoto(photos, a.name, 0)}
+        aria-label={`${t("viewFull")} — ${a.name}`}
+        className="relative mb-2 block h-28 w-full overflow-hidden rounded-lg bg-stone-100 text-left"
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={a.image}
           alt={a.name}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
           loading="lazy"
           onError={(e) => {
             const img = e.currentTarget;
@@ -235,12 +359,53 @@ function AttractionPopup({ a }: { a: Attraction }) {
             }
           }}
         />
-        <span className="absolute top-1.5 left-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-medium text-stone-700 border border-stone-200">
+        <span className="absolute left-1.5 top-1.5 rounded-full border border-stone-200 bg-white px-2 py-0.5 text-[10px] font-medium text-stone-700">
           {a.category}
         </span>
+        <span className="absolute bottom-1.5 right-1.5 rounded-full bg-lagoon-950/90 px-2 py-1 text-[10px] font-semibold text-stone-50">
+          {t("viewPhotos")}
+        </span>
+      </button>
+
+      <p className="text-sm font-semibold leading-tight text-stone-900">{a.name}</p>
+      <p className="mt-1 text-xs leading-relaxed text-stone-600">{a.desc}</p>
+
+      {photos.length > 1 && (
+        <div className="mt-2 flex gap-1.5">
+          {photos.map((photo, i) => (
+            <button
+              key={photo.src}
+              type="button"
+              onClick={() => onOpenPhoto(photos, a.name, i)}
+              aria-label={`${t("goToImage").replace("{n}", String(i + 1))} — ${a.name}`}
+              className="relative h-11 w-16 shrink-0 overflow-hidden rounded-md border border-stone-200"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo.src} alt="" className="h-full w-full object-cover" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-3 border-t border-stone-200 pt-2.5">
+        {a.tourSlug ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/book?tour=${encodeURIComponent(a.tourSlug)}`}
+              className="inline-flex items-center rounded-full bg-clove-600 px-3.5 py-2 text-[11px] font-semibold text-white transition-colors hover:bg-clove-700"
+            >
+              {t("bookThisTour")}
+            </Link>
+            <Link href={`/tours/${a.tourSlug}`} className="text-[11px] font-medium text-clove-700 underline underline-offset-2">
+              {t("viewTourLink")}
+            </Link>
+          </div>
+        ) : (
+          <Link href="/tours" className="text-[11px] font-medium text-clove-700 underline underline-offset-2">
+            {t("findTourHere")}
+          </Link>
+        )}
       </div>
-      <p className="font-semibold text-stone-900 text-sm leading-tight">{a.name}</p>
-      <p className="text-stone-600 text-xs mt-1 leading-relaxed">{a.desc}</p>
     </div>
   );
 }
@@ -251,6 +416,7 @@ const SATELLITE_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/Wo
 export default function ZanzibarMap() {
   const { t } = useLang();
   const [base, setBase] = useState<"street" | "satellite">("street");
+  const [viewer, setViewer] = useState<{ photos: MapPhoto[]; title: string; index: number } | null>(null);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
@@ -282,16 +448,19 @@ export default function ZanzibarMap() {
         <ScrollZoom />
 
         {ATTRACTIONS.map((a) => (
-          <Marker key={a.name} position={a.coords} title={a.name} icon={ICON}>
-            <Popup maxWidth={250}>
-              <AttractionPopup a={a} />
+          <Marker key={a.name} position={a.coords} title={a.name} icon={a.gallerySeeds ? GALLERY_ICON : ICON} zIndexOffset={a.gallerySeeds ? 1000 : 0}>
+            <Popup maxWidth={a.gallerySeeds ? 290 : 250}>
+              <AttractionPopup
+                a={a}
+                onOpenPhoto={(photos, title, index) => setViewer({ photos, title, index })}
+              />
             </Popup>
           </Marker>
         ))}
       </MapContainer>
 
       {/* Satellite toggle */}
-      <div className="absolute top-4 left-4 z-[500] flex flex-col gap-1 rounded-xl bg-white/95 backdrop-blur border border-stone-200 shadow-card p-1">
+      <div className="absolute right-4 top-4 z-[500] flex flex-row gap-1 rounded-xl border border-stone-200 bg-white p-1 shadow-card">
         {(
           [
             { key: "street", label: t("mapToggle") },
@@ -312,7 +481,7 @@ export default function ZanzibarMap() {
       </div>
 
       {/* Legend */}
-      <div className="absolute bottom-5 left-4 z-[500] hidden md:block rounded-xl bg-white/95 backdrop-blur border border-stone-200 shadow-card p-3 text-xs text-stone-700">
+      <div className="absolute bottom-5 left-4 z-[500] hidden rounded-xl border border-stone-200 bg-white p-3 text-xs text-stone-700 shadow-card md:block">
         <p className="font-semibold text-stone-900 mb-1.5">{t("attractionsUnguja")}</p>
         <ul className="space-y-1">
           {Object.entries(counts).map(([cat, n]) => (
@@ -321,8 +490,22 @@ export default function ZanzibarMap() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-stone-500">{t("tapPinHint")}</p>
+        <p className="mt-2 flex items-center gap-2 text-stone-500">
+          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-saffron-400 text-[9px] text-lagoon-950">★</span>
+          {t("galleryPinsHint")}
+        </p>
+        <p className="mt-1 text-stone-500">{t("tapPinHint")}</p>
       </div>
+
+      {viewer && (
+        <MapPhotoViewer
+          photos={viewer.photos}
+          index={viewer.index}
+          title={viewer.title}
+          onIndexChange={(index) => setViewer((v) => (v ? { ...v, index } : null))}
+          onClose={() => setViewer(null)}
+        />
+      )}
     </div>
   );
 }
